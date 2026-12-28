@@ -49,9 +49,21 @@ def render_contact_sheet(videos, answers_path, output):
         row, column = divmod(position, columns)
         x, y = gap + column * (width + gap), gap + row * (height + caption + gap)
         video_id, time_s = answer["video_id"], answer["time_s"]
-        image = ImageOps.contain(images[video_id][time_s], (width, height))
-        sheet.paste(image, (x + (width - image.width) // 2, y + (height - image.height) // 2))
+        source = images[video_id][time_s]
+        image = ImageOps.contain(source, (width, height))
+        left, top = x + (width - image.width) // 2, y + (height - image.height) // 2
+        sheet.paste(image, (left, top))
+        box = answer.get("box")
+        if box and box != [0, 0, source.width, source.height]:
+            x0, y0, x1, y1 = box
+            sx, sy = image.width / source.width, image.height / source.height
+            draw.rectangle(
+                (left + x0 * sx, top + y0 * sy, left + x1 * sx - 1, top + y1 * sy - 1),
+                outline="#ffd45a", width=3,
+            )
         label = f"{answer['id']}  |  {video_id}  |  {time_s:.3f} s  |  score {answer['score']:.4f}"
+        if answer.get("view"):
+            label += f"  |  {answer['view']}"
         draw.text((x, y + height + 7), label, fill="white", font=font)
 
     output.parent.mkdir(parents=True, exist_ok=True)

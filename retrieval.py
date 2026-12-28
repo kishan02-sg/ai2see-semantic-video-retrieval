@@ -10,6 +10,8 @@ import numpy as np
 import torch
 from transformers import CLIPImageProcessor, CLIPModel, CLIPTokenizerFast
 
+from views import VIEW_NAMES, frame_views, max_over_views
+
 
 MODEL_ID = "openai/clip-vit-base-patch32"
 MODEL_REVISION = "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268"
@@ -27,8 +29,9 @@ class ClipEncoder:
         self.model.to("cpu").eval()
 
     @torch.inference_mode()
-    def images(self, images):
-        inputs = self.image_processor(images=images, return_tensors="pt")
+    def images(self, images, *, letterboxed=False):
+        options = {"do_resize": False, "do_center_crop": False} if letterboxed else {}
+        inputs = self.image_processor(images=images, return_tensors="pt", **options)
         features = self.model.get_image_features(**inputs)
         return torch.nn.functional.normalize(features, dim=-1).numpy()
 
@@ -70,7 +73,7 @@ def sample_frames(path, interval):
         next_time = (math.floor((time_s + 1e-9) / interval) + 1) * interval
 
 
-def build_index(videos, output, interval, batch_size):
+def build_index(videos, output, interval, batch_size, view_strategy="center"):
     paths = video_files(videos)
     if not paths:
         raise ValueError(f"No MP4 files found in {videos}")
@@ -81,26 +84,32 @@ def build_index(videos, output, interval, batch_size):
     encoder = ClipEncoder()
     model_load_s = perf_counter() - model_started
     started = perf_counter()
-    embeddings, video_ids, timestamps = [], [], []
+    view_names = VIEW_NAMES[view_strategy]
+    image_size = encoder.image_processor.crop_size["height"]
+    letterboxed = view_strategy != "center"
+    embeddings, video_ids, timestamps, boxes = [], [], [], []
     frame_counts = {}
     for path in paths:
         batch = []
         frame_counts[path.stem] = 0
         for time_s, image in sample_frames(path, interval):
-            batch.append(image)
+            views = frame_views(image, view_strategy, image_size)
             video_ids.append(path.stem)
             timestamps.append(time_s)
+            boxes.append([box for box, _ in views])
             frame_counts[path.stem] += 1
-            if len(batch) == batch_size:
-                embeddings.append(encoder.images(batch))
-                batch.clear()
+            for _, view in views:
+                batch.append(view)
+                if len(batch) == batch_size:
+                    embeddings.append(encoder.images(batch, letterboxed=letterboxed))
+                    batch.clear()
         if batch:
-            embeddings.append(encoder.images(batch))
+            embeddings.append(encoder.images(batch, letterboxed=letterboxed))
         if not frame_counts[path.stem]:
             raise ValueError(f"No decoded frames with timestamps in {path.name}")
 
     metadata = {
-        "format_version": 1,
+        "format_version": 2,
         "model_id": MODEL_ID,
         "model_revision": MODEL_REVISION,
         "device": "cpu",
@@ -108,6 +117,8 @@ def build_index(videos, output, interval, batch_size):
         "sample_interval_s": interval,
         "batch_size": batch_size,
         "frames_per_video": frame_counts,
+        "view_strategy": view_strategy,
+        "view_names": view_names,
     }
     output.mkdir(parents=True, exist_ok=True)
     destination = output / INDEX_FILENAME
@@ -119,6 +130,7 @@ def build_index(videos, output, interval, batch_size):
             embeddings=np.concatenate(embeddings),
             video_ids=np.asarray(video_ids),
             timestamps=np.asarray(timestamps),
+            boxes=np.asarray(boxes, dtype=np.int32),
             metadata=json.dumps(metadata),
         )
         temp_path.replace(destination)
@@ -127,6 +139,7 @@ def build_index(videos, output, interval, batch_size):
     return {
         **metadata,
         "frames": len(timestamps),
+        "embedded_views": len(timestamps) * len(view_names),
         "index_bytes": destination.stat().st_size,
         "indexing_s": round(perf_counter() - started, 3),
         "model_load_s": round(model_load_s, 3),
@@ -137,24 +150,33 @@ class SearchIndex:
     def __init__(self, directory):
         with np.load(directory / INDEX_FILENAME, allow_pickle=False) as saved:
             metadata = json.loads(saved["metadata"].item())
-            if metadata["format_version"] != 1:
+            version = metadata["format_version"]
+            if version not in (1, 2):
                 raise ValueError("Unsupported index format. Rebuild the index.")
             self.embeddings = saved["embeddings"]
             self.video_ids = saved["video_ids"]
             self.timestamps = saved["timestamps"]
+            self.view_names = metadata.get("view_names", VIEW_NAMES["center"])
+            self.boxes = saved["boxes"] if version == 2 else None
         self.encoder = ClipEncoder(metadata["model_id"], metadata["model_revision"])
 
-    def search(self, text, top_k=1):
-        scores = self.embeddings @ self.encoder.text(text)
+    def search(self, text, top_k=1, *, include_view=False):
+        view_scores = (self.embeddings @ self.encoder.text(text)).reshape(-1, len(self.view_names))
+        scores, winners = max_over_views(view_scores)
         if top_k == 1:
             rows = [int(scores.argmax())]
         else:
             rows = np.argsort(-scores, kind="stable")[:top_k]
-        return [
-            {
+        results = []
+        for row in rows:
+            result = {
                 "video_id": str(self.video_ids[row]),
                 "time_s": round(float(self.timestamps[row]), 3),
                 "score": round(float(scores[row]), 6),
             }
-            for row in rows
-        ]
+            if include_view:
+                winner = winners[row]
+                result["view"] = self.view_names[winner]
+                result["box"] = self.boxes[row, winner].tolist() if self.boxes is not None else None
+            results.append(result)
+        return results

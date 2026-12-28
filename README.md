@@ -71,6 +71,81 @@ Indexing includes video decode, preprocessing, image inference, and writing the 
 
 Q05 asks for a pedestrian after the bus and bicycle have left. The result suggests that the single-frame score gives weight to the named objects even when the query asks for their prior departure. As a check, removing just the `after` clause moved the top result from 19.0 s to 56.5 s in V2 using the same index. A further test would annotate the bus exit, bicycle exit, and leftward pedestrian intervals, then check whether requiring the candidate frame to fall after both exits recovers the requested moment.
 
+## Stage 2 · Small objects and interactions
+
+Stage 2 searches the combined clips from both packets for the combined query list. The evaluator commands and answer JSON schema are unchanged. The `index` command accepts `--view-strategy` to choose the representation.
+
+| Variant | Strategy | Views per frame |
+| --- | --- | ---: |
+| A | `center` uses the pretrained CLIP processor's center crop | 1 |
+| B | `letterbox` preserves the whole frame at its original aspect ratio | 1 |
+| C | `tiles` adds a 2×2 grid to the letterboxed frame. Adjacent tiles overlap by about 20% of their width or height. | 5 |
+
+B and C letterbox each view to CLIP's input size using padding near the model's RGB means. Each frame gets the maximum cosine score across its views. Each query returns the strongest frame in the collection. Tile context can help small objects while a local match can also outrank a frame that better captures the requested relationship.
+
+Use the commands below to reproduce the comparison. Substitute `center`, `letterbox`, or `tiles` for `STRATEGY` in both the flag and paths. The comparison used the actual frozen Stage 1 commit `596bc84b2604fa6dc010a28bae39f064c654169c` for A, before changing the code. The current code can query that index and rebuild the center-crop baseline.
+
+```shell
+python scripts/prepare_stage2.py ../AI2SEE_Stage_1.zip ../AI2SEE_Stage_2.zip
+python main.py index --videos data/stage2/videos --out data/stage2/STRATEGY/index --view-strategy STRATEGY
+python main.py search --index data/stage2/STRATEGY/index --queries data/stage2/queries.json --out data/stage2/STRATEGY/answers.json --details-out data/stage2/STRATEGY/evidence.json --benchmark-repeats 5
+python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/STRATEGY/evidence.json --out data/stage2/STRATEGY/contact-sheet.png
+python -m unittest discover -s tests -v
+```
+
+The optional evidence JSON adds the winning view name and box as `[left, top, right, bottom]` in source pixels, with exclusive right and bottom edges. Legacy indexes can provide the center view name and use `null` for the box. The contact sheet overlays stored boxes on the source frames and stays local.
+
+### CPU measurements
+
+All variants used the same four clips, 13 questions, half-second sample grid, batch size of eight, and pinned CLIP weights. Each index used the same 480 source timestamps. The runs used the Intel Core i5-1235U and four PyTorch intra-op threads. Indexing time covers decode, view preparation, embedding, and writing the index. Warm query latency is the median of 65 calls per variant after one warm-up, with text encoding and frame ranking included. A uses the v1 index format. B and C also store the view boxes.
+
+| Variant | Embedded views | Indexing wall time (s) | Index bytes | Median warm query (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| A | 480 | 75.477 | 992,836 | 24.853 |
+| B | 480 | 83.880 | 1,000,974 | 28.172 |
+| C | 2,400 | 304.133 | 4,964,062 | 29.105 |
+
+The run records and winning boxes are available as text. [Benchmark records](results/stage2/benchmarks.json), [winning views](results/stage2/winning-views.json)
+
+### Manual evidence review
+
+Each result lists `video / seconds / cosine`. I checked the original frame, with nearby frames used to verify motion. I graded **match**, **partial** when some required evidence was visible, and **miss**. A partial is outside the confirmed match count. These are observations on the supplied questions.
+
+| Query | A | B | C | Frame check |
+| --- | --- | --- | --- | --- |
+| Q01 | V1 / 47 / 0.288750 | V4 / 49 / 0.283892 | V1 / 37 / 0.297023 | A/C match. B selects the locker hallway. |
+| Q02 | V2 / 18.5 / 0.294341 | V2 / 17.5 / 0.320535 | V2 / 20.5 / 0.321200 | All show the white bus in the foreground. |
+| Q03 | V2 / 35.5 / 0.292628 | V2 / 30.5 / 0.283474 | V2 / 32 / 0.320582 | All show the cyclist among the parked cars. |
+| Q04 | V1 / 8.5 / 0.268728 | V1 / 27 / 0.252546 | V1 / 21.5 / 0.289827 | All show a person seated on the pink bench near the window. |
+| Q05 | V2 / 19 / 0.222010 | V2 / 17.5 / 0.238538 | V2 / 56.5 / 0.239769 | A/B show the bus in the foreground. C is partial. The pedestrian is going left and a bus remains visible on the far road. |
+| Q06 | V1 / 39.5 / 0.226140 | V1 / 3.5 / 0.190681 | V1 / 38.5 / 0.258887 | All source frames show the camo backpack on the black bench. A clips part of it. |
+| Q07 | V2 / 55 / 0.239499 | V2 / 30 / 0.230535 | V2 / 26.5 / 0.250672 | All source frames show the hydrant. A's center crop and C's winning top-right tile exclude it. |
+| Q08 | V4 / 11.5 / 0.258569 | V3 / 55.5 / 0.254112 | V4 / 56.5 / 0.293150 | B shows silver dispensers by the gym bleachers. A/C select the hallway table. |
+| Q09 | V4 / 21 / 0.288671 | V4 / 4.5 / 0.265715 | V4 / 56.5 / 0.313130 | All show the orange packets on the table by the lockers. |
+| Q10 | V3 / 0 / 0.308373 | V3 / 40.5 / 0.319240 | V3 / 29 / 0.345071 | A is partial. The person in red is left of the entire chair block and walking. B/C put the person within the chair block's horizontal span. |
+| Q11 | V1 / 4 / 0.279192 | V1 / 1.5 / 0.247220 | V1 / 57.5 / 0.287221 | All miss the specified person bending over a bag on the floor. |
+| Q12 | V3 / 8 / 0.282124 | V3 / 54.5 / 0.294654 | V3 / 54.5 / 0.310310 | A shows no reach at the table. B/C are partial. The person is at the drinks table with the arm drawn back. The extension is visible at 54.0 s. |
+| Q13 | V4 / 58 / 0.294307 | V4 / 43.5 / 0.283129 | V4 / 59 / 0.309524 | In all three, the blue-shirted person is already upright. |
+
+| Variant | Confirmed matches | Improved / worsened / unchanged vs. A |
+| --- | ---: | --- |
+| A | 7 | Reference |
+| B | 7 | 2 / 2 / 9 |
+| C | 7 | 2 / 1 / 10 |
+
+Changes use the three manual grades, ordered match, partial, miss. Under a confirmed-match-only comparison, B gains Q08 and loses Q01. C preserves the same set of confirmed matches as A. The exact output files retain the evaluator's schema. [A answers](results/stage2/center.json), [B answers](results/stage2/letterbox.json), [C answers](results/stage2/tiles.json)
+
+### Failure diagnosis and default
+
+- **Q05, wrong temporal condition.** A scores a frame with the bus still in the foreground. C finds the requested walking direction but places the pedestrian at a time with a visible bus on the far road.
+- **Q08, small object with context near the crop boundary.** A picks the hallway table. In the original gym frame at V3 0 s, the dispensers are close to the center-crop boundary, which cuts out nearby bleacher context and part of the table. The pre-edit prediction was that the bottom-left tile could recover this evidence. B selects the correct gym table. C scores a bottom-right tile of the hallway table highest, the same frame and tile that wins for Q09. The higher cosine reflects a stronger local match to the wrong scene.
+- **Q10, wrong action or relation.** Adjacent frames show that A's red-shirted person is walking. B/C select a time when the person's horizontal position overlaps the chair block.
+- **Q11, wrong subject and interaction.** A selects an upright person walking through the waiting area. The specified clothing, hair and bending-over-a-bag relation are absent from that match.
+- **Q12, wrong interaction timestamp.** A finds the gym with the blue-shirted person away from the drinks table. B/C move close to the action. The frame with the arm extended is on the sampling grid, so the remaining miss is in ranking the moment.
+- **Q13, wrong action phase.** A finds the correct snack table with the blue-shirted person already standing. The same issue persists for B/C.
+
+`center` remains the default. Tiling adds partial evidence for Q05 and Q12 and yields zero additional confirmed matches on these questions. It also costs about four times the indexing time and five times the index bytes of A. Letterboxing recovers Q08 with a much smaller index than tiles, and it regresses Q01. Spatial relations and the exact phase of short actions remain weak under single-frame cosine ranking.
+
 ## Data credit
 
 The supplied local footage comes from MEVA, the Multiview Extended Video with Activities dataset, by Kitware Inc. and IARPA. AI2SEE selected, trimmed, muted, and transcoded these excerpts for the assessment. See the packet's `CREDIT.txt` for source offsets and full attribution. [MEVA](https://mevadata.org/), [MEVA data license](https://mevadata.org/resources/MEVA-data-license.txt)

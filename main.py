@@ -7,6 +7,7 @@ from pathlib import Path
 from time import perf_counter
 
 from retrieval import SearchIndex, build_index
+from views import VIEW_NAMES
 
 
 def positive_int(value):
@@ -34,22 +35,35 @@ def read_queries(path):
     return queries
 
 
+def write_json(path, entries):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+
+
 def search_batch(args):
+    if args.details_out and args.out.resolve() == args.details_out.resolve():
+        raise ValueError("--details-out must differ from --out")
     queries = read_queries(args.queries)
-    answers, elapsed_ms = [], []
+    answers, details, elapsed_ms = [], [], []
     if queries:
         index = SearchIndex(args.index)
         index.search(queries[0]["text"])  # Warm model and search path outside measurement.
         for repeat in range(args.benchmark_repeats):
+            save_details = repeat == 0 and args.details_out is not None
             for query in queries:
                 start = perf_counter()
-                best = index.search(query["text"])[0]
+                best = index.search(query["text"], include_view=save_details)[0]
                 elapsed_ms.append((perf_counter() - start) * 1000)
                 if repeat == 0:
-                    answers.append({"id": query["id"], "status": "FOUND", **best})
+                    result = {"id": query["id"], "status": "FOUND", **best}
+                    if save_details:
+                        details.append(result.copy())
+                        del result["view"], result["box"]
+                    answers.append(result)
 
-    args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(answers, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_json(args.out, answers)
+    if args.details_out:
+        write_json(args.details_out, details)
     print(json.dumps({
         "queries": len(answers),
         "warm_query_runs": len(elapsed_ms),
@@ -66,17 +80,20 @@ def main():
     index.add_argument("--out", required=True, type=Path)
     index.add_argument("--sample-interval", default=0.5, type=positive_float, metavar="SECONDS")
     index.add_argument("--batch-size", default=8, type=positive_int)
+    index.add_argument("--view-strategy", default="center", choices=VIEW_NAMES)
 
     search = commands.add_parser("search", help="Write one best result per JSON query")
     search.add_argument("--index", required=True, type=Path)
     search.add_argument("--queries", required=True, type=Path)
     search.add_argument("--out", required=True, type=Path)
     search.add_argument("--benchmark-repeats", default=1, type=positive_int)
+    search.add_argument("--details-out", type=Path, help="Also save winning view names and source boxes")
 
     query = commands.add_parser("query", help="Print ranked frames for one text query")
     query.add_argument("--index", required=True, type=Path)
     query.add_argument("--text", required=True)
     query.add_argument("--top-k", default=5, type=positive_int)
+    query.add_argument("--show-view", action="store_true", help="Include each winning view and source box")
 
     sheet = commands.add_parser("contact-sheet", help="Render answer frames to a local image")
     sheet.add_argument("--videos", required=True, type=Path)
@@ -86,14 +103,15 @@ def main():
     args = parser.parse_args()
     try:
         if args.command == "index":
-            metrics = build_index(args.videos, args.out, args.sample_interval, args.batch_size)
+            metrics = build_index(args.videos, args.out, args.sample_interval, args.batch_size, args.view_strategy)
             print(json.dumps(metrics, indent=2))
         elif args.command == "search":
             search_batch(args)
         elif args.command == "query":
             if not args.text.strip():
                 raise ValueError("Query text must not be empty")
-            print(json.dumps(SearchIndex(args.index).search(args.text, args.top_k), indent=2))
+            ranked = SearchIndex(args.index).search(args.text, args.top_k, include_view=args.show_view)
+            print(json.dumps(ranked, indent=2))
         elif args.command == "contact-sheet":
             from contact_sheet import render_contact_sheet
 

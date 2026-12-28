@@ -1,6 +1,9 @@
 data/
 videos/
 frames/
+crops/
+contact-sheets/
+weights/
 index/
 indexes/
 artifacts/

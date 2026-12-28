@@ -1,0 +1,95 @@
+{
+  "A": {
+    "index": {
+      "format_version": 1,
+      "model_id": "openai/clip-vit-base-patch32",
+      "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "device": "cpu",
+      "torch_threads": 4,
+      "sample_interval_s": 0.5,
+      "batch_size": 8,
+      "frames_per_video": {
+        "V1": 120,
+        "V2": 120,
+        "V3": 120,
+        "V4": 120
+      },
+      "frames": 480,
+      "index_bytes": 992836,
+      "indexing_s": 75.477,
+      "model_load_s": 0.89
+    },
+    "search": {
+      "queries": 13,
+      "warm_query_runs": 65,
+      "warm_query_median_ms": 24.853
+    },
+    "source_commit": "596bc84b2604fa6dc010a28bae39f064c654169c"
+  },
+  "B": {
+    "index": {
+      "format_version": 2,
+      "model_id": "openai/clip-vit-base-patch32",
+      "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "device": "cpu",
+      "torch_threads": 4,
+      "sample_interval_s": 0.5,
+      "batch_size": 8,
+      "frames_per_video": {
+        "V1": 120,
+        "V2": 120,
+        "V3": 120,
+        "V4": 120
+      },
+      "view_strategy": "letterbox",
+      "view_names": [
+        "full"
+      ],
+      "frames": 480,
+      "embedded_views": 480,
+      "index_bytes": 1000974,
+      "indexing_s": 83.88,
+      "model_load_s": 0.877
+    },
+    "search": {
+      "queries": 13,
+      "warm_query_runs": 65,
+      "warm_query_median_ms": 28.172
+    }
+  },
+  "C": {
+    "index": {
+      "format_version": 2,
+      "model_id": "openai/clip-vit-base-patch32",
+      "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+      "device": "cpu",
+      "torch_threads": 4,
+      "sample_interval_s": 0.5,
+      "batch_size": 8,
+      "frames_per_video": {
+        "V1": 120,
+        "V2": 120,
+        "V3": 120,
+        "V4": 120
+      },
+      "view_strategy": "tiles",
+      "view_names": [
+        "full",
+        "top-left",
+        "top-right",
+        "bottom-left",
+        "bottom-right"
+      ],
+      "frames": 480,
+      "embedded_views": 2400,
+      "index_bytes": 4964062,
+      "indexing_s": 304.133,
+      "model_load_s": 0.475
+    },
+    "search": {
+      "queries": 13,
+      "warm_query_runs": 65,
+      "warm_query_median_ms": 29.105
+    }
+  }
+}
