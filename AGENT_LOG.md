@@ -18,3 +18,10 @@
 - **Instruction.** Score max and mean fusion from the existing image embeddings. Use the same frame-review grades and apply the default-selection rule.
 - **Check.** Aligned the cached frame rows and rescored the original queries. The contact sheets confirmed that max traded the Q10 partial for Q12, and mean recovered Q08 while losing Q01 and the Q10 partial.
 - **Decision.** Shipped letterbox to preserve frame-edge evidence with one embedded view per frame. The root answer file now records the 13 letterbox answers, with the earlier five saved in the Stage 1 archive.
+
+## Stage 3
+
+- **Instruction.** Save the frozen Stage 2 results first, keep ranking unchanged, and compare always-return with score-only and score-plus-margin rejection.
+- **Check.** Reproduced the 20 frozen answers in always-return mode. Inspected source frames and neighboring timestamps to separate absent requests from present events retrieved at the wrong moment, including the V4 exchange in Q19.
+- **Decision.** Used leave-one-out to estimate the effect of the rule fitted under the false-accept cap. Score-plus-margin rejected the four absent requests and rejected 15 of 16 positives in those folds. Kept those counts separate from the root answers generated using the all-label threshold fit.
+- **Verification.** Checked inclusive threshold edges, the two-field rejection schema, and retained raw scores and margins in the evidence file. Verified that the archived Stage 2 answers still match the previous root file.

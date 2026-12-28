@@ -1,5 +1,11 @@
 # Changelog
 
+## Stage 3
+
+- Added score and median-margin rejection after the unchanged letterbox ranking.
+- Added the `NOT_FOUND` response, raw candidate diagnostics, and threshold boundary tests.
+- Saved the frozen 20-query baseline, manual labels, held-out comparison, full-fit thresholds, and updated root answers.
+
 ## Stage 2
 
 - Evaluated max and mean fusion from cached center and letterbox embeddings and recorded their frame reviews and costs.

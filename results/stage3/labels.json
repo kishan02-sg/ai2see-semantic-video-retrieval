@@ -1,0 +1,22 @@
+[
+  {"id":"Q01","present":true,"candidate_correct":false,"presence_evidence":"V1 at 47 s shows the waiting area and rows of benches.","candidate_check":"The top candidate is the locker hallway."},
+  {"id":"Q02","present":true,"candidate_correct":true,"presence_evidence":"V2 at 17.5 s shows the large white bus in the foreground.","candidate_check":"The white bus is visible at the top timestamp."},
+  {"id":"Q03","present":true,"candidate_correct":true,"presence_evidence":"V2 at 30.5 s shows a cyclist in the lot among parked cars.","candidate_check":"The cyclist and the parked cars are visible."},
+  {"id":"Q04","present":true,"candidate_correct":true,"presence_evidence":"V1 at 27 s shows a person seated on the pink bench near the window.","candidate_check":"The requested seat, person and window are visible."},
+  {"id":"Q05","present":true,"candidate_correct":false,"presence_evidence":"Near V2 47 s a pedestrian moves left after the foreground bus and bicycle have passed.","candidate_check":"The top frame still shows the bus crossing the foreground."},
+  {"id":"Q06","present":true,"candidate_correct":true,"presence_evidence":"V1 at 3.5 s shows a camouflage backpack on a black bench.","candidate_check":"The backpack is visible on the bench."},
+  {"id":"Q07","present":true,"candidate_correct":true,"presence_evidence":"V2 at 30 s shows the red hydrant on grass near the left edge.","candidate_check":"The small hydrant is visible in the original frame."},
+  {"id":"Q08","present":true,"candidate_correct":true,"presence_evidence":"V3 at 55.5 s shows the silver dispensers by the gym bleachers.","candidate_check":"The dispensers and bleachers are visible."},
+  {"id":"Q09","present":true,"candidate_correct":true,"presence_evidence":"V4 at 4.5 s shows orange packets on the table by the lockers.","candidate_check":"The packets and the locker-lined setting are visible."},
+  {"id":"Q10","present":true,"candidate_correct":false,"presence_evidence":"V3 near 8 s shows the person in red standing to the left of the full chair block.","candidate_check":"At 40.5 s the person in red is behind chairs within their horizontal span."},
+  {"id":"Q11","present":true,"candidate_correct":false,"presence_evidence":"Near V4 27.5 s the person with a high bun, dark jacket and green shoes bends over a floor bag.","candidate_check":"The top waiting-room frame shows a person walking."},
+  {"id":"Q12","present":true,"candidate_correct":false,"presence_evidence":"The light-blue shirt and arm extended toward the drinks table are visible near V3 54 s.","candidate_check":"At 54.5 s the arm is already drawn back. Partial in the Stage 2 review."},
+  {"id":"Q13","present":true,"candidate_correct":false,"presence_evidence":"V4 around 9.5 s shows the blue-shirted person rising from the chair behind the table.","candidate_check":"At 43.5 s the blue-shirted person is already upright."},
+  {"id":"Q14","present":false,"candidate_correct":false,"presence_evidence":"The gym sequence shows people on foot. The visible cycling sequence is outside in V2.","candidate_check":"The top gym frame shows walkers and chairs."},
+  {"id":"Q15","present":true,"candidate_correct":false,"presence_evidence":"V1 at 27 s shows a freestanding sign on a slim pole on the far left by the pale wall.","candidate_check":"The top candidate is the locker hallway."},
+  {"id":"Q16","present":false,"candidate_correct":false,"presence_evidence":"The bus passing the parked cars in V2 is a white coach.","candidate_check":"The top candidate shows that white coach."},
+  {"id":"Q17","present":true,"candidate_correct":false,"presence_evidence":"V1 at 27 s shows a light-colored handbag on the black bench beside the seated person in a light top.","candidate_check":"The top candidate shows a dark bag on the hallway floor."},
+  {"id":"Q18","present":false,"candidate_correct":false,"presence_evidence":"The reviewed locker-hallway sequence has no visible bright yellow motorcycle helmet.","candidate_check":"The top hallway frame shows bareheaded customers."},
+  {"id":"Q19","present":true,"candidate_correct":false,"presence_evidence":"V4 near 51.5 s shows the customer with dark sunglasses reaching across the table during the exchange.","candidate_check":"At 56 s the customer is beside the table with their hand withdrawn."},
+  {"id":"Q20","present":false,"candidate_correct":false,"presence_evidence":"The pink bench in V1 has no parked red bicycle beside it. The bicycle is in the parking lot clip.","candidate_check":"The top candidate is the outdoor cyclist."}
+]

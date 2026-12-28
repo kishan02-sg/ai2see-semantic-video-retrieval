@@ -1,6 +1,6 @@
 # AI2SEE semantic video retrieval
 
-The CLI searches a folder of MP4s with natural language and returns the highest-scoring frame across the collection. The index and the model run on CPU. The Stage 2 default uses a letterboxed full frame.
+The CLI searches a folder of MP4s with natural language. The CPU index uses letterboxed full frames by default. Stage 3 ranks the frames, then checks the highest-scoring candidate against the rejection thresholds.
 
 ## Setup
 
@@ -17,7 +17,7 @@ On Linux, create and activate the environment with `python3.12 -m venv .venv` an
 
 ## Run
 
-The evaluator can use its own paths and filenames. `search` accepts a JSON array of `{id, text}` objects and writes one `{id, status, video_id, time_s, score}` record per query in input order. The video ID is the MP4 filename stem. The packet shows `answers.json` at the repository root as its example output. The committed file contains the 13 answers from the Stage 2 letterbox run. [Current answers](answers.json)
+The evaluator can use its own paths and filenames. `search` accepts a JSON array of `{id, text}` objects and writes one record per query in input order. A `FOUND` record contains `id`, `status`, `video_id`, `time_s`, and `score`. A `NOT_FOUND` record contains only `id` and `status`. The video ID is the MP4 filename stem. The root answer file contains all 20 Stage 3 results. The 13 Stage 2 answers remain in the letterbox archive. [Current answers](answers.json), [Stage 2 archive](results/stage2/letterbox.json)
 
 ```shell
 python main.py index --videos videos --out index
@@ -28,13 +28,13 @@ These commands reproduce the Stage 1 center-crop run with the extracted packet a
 
 ```shell
 python main.py index --videos data/videos --out data/stage1-reproduction/index --view-strategy center
-python main.py search --index data/stage1-reproduction/index --queries data/queries.json --out data/stage1-reproduction/answers.json --benchmark-repeats 5
+python main.py search --index data/stage1-reproduction/index --queries data/queries.json --out data/stage1-reproduction/answers.json --benchmark-repeats 5 --rejection always
 python main.py contact-sheet --videos data/videos --answers data/stage1-reproduction/answers.json
 ```
 
 The sheet at `data/contact-sheet.png` labels each winning frame with the query ID, video ID, timestamp, and score. It contains source imagery and stays local. The original Stage 1 answers are archived separately. [Stage 1 answers](results/stage1/answers.json)
 
-The `query` command prints alternatives across the archive.
+The `query` command prints raw ranked alternatives across the archive for inspection.
 
 ```shell
 python main.py query --index index --text "a person on a bicycle" --top-k 5
@@ -44,7 +44,7 @@ python main.py query --index index --text "a person on a bicycle" --top-k 5
 
 - **Sampling.** PyAV decodes in display order. The first available frame at or after each 0.5-second sampling point is selected once. Each index row stores the frame's actual presentation timestamp relative to the MP4 start. The half-second interval gives a short action more sampling opportunities than a one-second interval. Use `--sample-interval 1` to reduce CPU embedding work.
 - **Encoder.** Use `openai/clip-vit-base-patch32` at revision `3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268`, with the repository's `pytorch_model.bin` weights and matching image processor and tokenizer. Inference uses FP32 on CPU, up to four PyTorch intra-op threads, and batches of eight images by default. [Model card](https://huggingface.co/openai/clip-vit-base-patch32)
-- **Index and ranking.** `index/frames.npz` stores normalized frame embeddings, video IDs, timestamps, and model settings. A new search process loads that cache and only embeds the query text. The ranking score is raw cosine similarity between normalized text and frame vectors. Higher scores rank first, with index order breaking ties. `FOUND` means the baseline returned its strongest candidate. Each query gets a single best frame, including queries whose requested event is absent or depends on temporal order.
+- **Index and ranking.** `index/frames.npz` stores normalized frame embeddings, video IDs, timestamps, and model settings. A new search process loads that cache and embeds the query text. The ranking score is raw cosine similarity between normalized text and frame vectors. Higher scores rank first, with index order breaking ties. The rejection rule checks the top candidate after ranking.
 
 ## Stage 1 measurements
 
@@ -73,7 +73,7 @@ Q05 asks for a pedestrian after the bus and bicycle have left. The result sugges
 
 ## Stage 2 · Small objects and interactions
 
-Stage 2 searches the combined clips from both packets for the combined query list. The evaluator commands and answer JSON schema are unchanged. The `index` command accepts `--view-strategy` to choose the representation.
+Stage 2 searches the combined clips from both packets for the combined query list. The `index` command accepts `--view-strategy` to choose the representation. Use `--rejection always` to reproduce these earlier results.
 
 | Variant | Strategy | Views per frame |
 | --- | --- | ---: |
@@ -88,7 +88,7 @@ Use the commands below to reproduce the comparison. Substitute `center`, `letter
 ```shell
 python scripts/prepare_stage2.py ../AI2SEE_Stage_1.zip ../AI2SEE_Stage_2.zip
 python main.py index --videos data/stage2/videos --out data/stage2/STRATEGY/index --view-strategy STRATEGY
-python main.py search --index data/stage2/STRATEGY/index --queries data/stage2/queries.json --out data/stage2/STRATEGY/answers.json --details-out data/stage2/STRATEGY/evidence.json --benchmark-repeats 5
+python main.py search --index data/stage2/STRATEGY/index --queries data/stage2/queries.json --out data/stage2/STRATEGY/answers.json --details-out data/stage2/STRATEGY/evidence.json --benchmark-repeats 5 --rejection always
 python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/STRATEGY/evidence.json --out data/stage2/STRATEGY/contact-sheet.png
 python -m unittest discover -s tests -v
 ```
@@ -182,6 +182,66 @@ Recompute D and E with the existing Stage 2 center and letterbox caches. Substit
 python -m scripts.evaluate_fusions --center data/stage2/center/index --letterbox data/stage2/letterbox/index --queries data/stage2/queries.json --out data/stage2/fusion-review
 python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/fusion-review/fusion-max.json --out data/stage2/fusion-review/max-contact-sheet.png
 python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/fusion-review/fusion-mean.json --out data/stage2/fusion-review/mean-contact-sheet.png
+```
+
+## Stage 3 · Negative queries and rejection
+
+The Stage 3 packet adds seven questions to the earlier 13 and uses the same four clips. It provides the answer schema and no labels or split. I saved the frozen Stage 2 letterbox run on all 20 queries before changing the code. The Stage 3 always-return option reproduced every frozen answer. [Frozen baseline](results/stage3/baseline.json)
+
+### Rule and calibration
+
+- **Rule.** Let `s_top` be the top frame's cosine and `margin` be `s_top` minus the median of all frame scores for that query. Accept the original top-ranked frame when `s_top >= T` and `margin >= M`. Score-only uses the `s_top >= T` condition. The gate uses unrounded values, and the optional evidence file retains the raw score, margin, and top candidate for both statuses.
+- **Manual labels.** I reviewed the original footage and neighboring frames for actions. A positive has visible matching evidence somewhere in the four clips. A correct accepted answer also needs that evidence at its returned timestamp. Q14, Q16, Q18, and Q20 were labeled absent. Q12's Stage 2 partial counts as an incorrect timestamp in this exact-event evaluation. These are manual labels for this corpus. [Presence and top-frame judgments](results/stage3/labels.json)
+- **Held-out estimate.** For each query, fit thresholds on the other 19 and score the held-out query once. Candidate thresholds are the distinct training values plus the permissive bound and a value immediately above the training maximum. Each fit minimizes false rejections subject to training false accepts at or below 20%. Ties favor fewer false accepts, then higher `T`, then higher `M`. Presence labels determine thresholds. Top-frame correctness is used to compute end-to-end success.
+- **Submission fit.** Apply the same rule to all 20 labels after the held-out estimate. Score-only uses `T = 0.29465359449386597`. The submitted score-plus-margin rule uses that `T` and `M = 0.06046144664287567`. The root answer file uses this full-data fit. [Threshold settings](rejection_thresholds.json), [evaluation including fold thresholds](results/stage3/evaluation.json)
+
+### Results
+
+False accepts count accepted absent queries. False rejections count rejected present queries. End-to-end success counts correct accepted frames and correct rejections. A positive returned at the wrong frame is an end-to-end failure.
+
+| Rule | Held-out false accepts | Held-out false rejections | Held-out end-to-end | Full-fit false accepts | Full-fit false rejections | Full-fit end-to-end |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Always return | 4/4 | 0/16 | 7/20 | 4/4 | 0/16 | 7/20 |
+| Score only | 0/4 | 14/16 | 5/20 | 0/4 | 13/16 | 5/20 |
+| Score + margin | 0/4 | 15/16 | 5/20 | 0/4 | 13/16 | 5/20 |
+
+`P` means present and `N` means absent in the manual labels. In the decision columns, `F` is `FOUND`, `N` is `NOT_FOUND`, `+` is correct, and `−` is incorrect. Any `F` returns the top frame shown. The raw evidence and full-precision scores are saved separately. [Candidate evidence](results/stage3/candidates.json)
+
+| Query | Label | `s_top` | Margin | Top video / s | Always | Score-only held out | Score+margin held out | Submitted |
+| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |
+| Q01 | P | 0.283892 | 0.022095 | V4 / 49 | F− | N− | N− | N− |
+| Q02 | P | 0.320535 | 0.146876 | V2 / 17.5 | F+ | F+ | F+ | F+ |
+| Q03 | P | 0.283474 | 0.132471 | V2 / 30.5 | F+ | N− | N− | N− |
+| Q04 | P | 0.252546 | 0.016419 | V1 / 27 | F+ | N− | N− | N− |
+| Q05 | P | 0.238538 | 0.078095 | V2 / 17.5 | F− | N− | N− | N− |
+| Q06 | P | 0.190681 | 0.018925 | V1 / 3.5 | F+ | N− | N− | N− |
+| Q07 | P | 0.230535 | 0.111250 | V2 / 30 | F+ | N− | N− | N− |
+| Q08 | P | 0.254112 | 0.035500 | V3 / 55.5 | F+ | N− | N− | N− |
+| Q09 | P | 0.265715 | 0.073721 | V4 / 4.5 | F+ | N− | N− | N− |
+| Q10 | P | 0.319240 | 0.061355 | V3 / 40.5 | F− | F− | N− | F− |
+| Q11 | P | 0.247220 | 0.039279 | V1 / 1.5 | F− | N− | N− | N− |
+| Q12 | P | 0.294654 | 0.060461 | V3 / 54.5 | F− | N− | N− | F− |
+| Q13 | P | 0.283129 | 0.032823 | V4 / 43.5 | F− | N− | N− | N− |
+| Q14 | N | 0.291538 | 0.060215 | V3 / 50.5 | F− | N+ | N+ | N+ |
+| Q15 | P | 0.263141 | 0.038680 | V4 / 51 | F− | N− | N− | N− |
+| Q16 | N | 0.286814 | 0.099575 | V2 / 15.5 | F− | N+ | N+ | N+ |
+| Q17 | P | 0.228276 | 0.034452 | V4 / 33.5 | F− | N− | N− | N− |
+| Q18 | N | 0.291915 | 0.081251 | V4 / 43.5 | F− | N+ | N+ | N+ |
+| Q19 | P | 0.239293 | 0.041008 | V4 / 56 | F− | N− | N− | N− |
+| Q20 | N | 0.206537 | 0.023906 | V2 / 30.5 | F− | N+ | N+ | N+ |
+
+With only four absent queries, the 20% training limit requires zero accepted negatives in every fold. The near-matches overlap real matches in score, so this is costly. Both threshold rules reject all four negatives in the held-out evaluation and lose valid retrievals for Q03, Q04, Q06, Q07, Q08, and Q09. Adding the margin raises held-out false rejections by one and leaves end-to-end success at 5/20. The final fit accepts Q02 correctly and returns wrong moments for Q10 and Q12. Cosine and margin are ranking statistics. Their distributions can change with the archive or view strategy.
+
+### Reproduce Stage 3
+
+These commands reuse the Stage 2 letterbox index. Use `--rejection score-only` to run the single-threshold rule. Use `--thresholds` to load a different calibration file.
+
+```shell
+python scripts/prepare_stage3.py --previous-queries data/stage2/queries.json --packet ../AI2SEE_Stage_3.zip --out data/stage3/queries.json
+python main.py search --index data/stage2/letterbox/index --queries data/stage3/queries.json --out data/stage3/answers.json --details-out data/stage3/evidence.json
+python -m scripts.evaluate_rejection --evidence data/stage3/evidence.json --labels results/stage3/labels.json --report data/stage3/evaluation.json --thresholds-out data/stage3/thresholds.json
+python main.py contact-sheet --videos data/stage2/videos --answers data/stage3/answers.json --out data/stage3/contact-sheet.png
+python -m unittest discover -s tests -v
 ```
 
 ## Data credit

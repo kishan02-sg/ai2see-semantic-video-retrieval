@@ -160,19 +160,24 @@ class SearchIndex:
             self.boxes = saved["boxes"] if version == 2 else None
         self.encoder = ClipEncoder(metadata["model_id"], metadata["model_revision"])
 
-    def search(self, text, top_k=1, *, include_view=False):
+    def search(self, text, top_k=1, *, include_view=False, include_statistics=False):
         view_scores = (self.embeddings @ self.encoder.text(text)).reshape(-1, len(self.view_names))
         scores, winners = max_over_views(view_scores)
         if top_k == 1:
             rows = [int(scores.argmax())]
         else:
             rows = np.argsort(-scores, kind="stable")[:top_k]
+        statistics = {}
+        if include_statistics:
+            s_top = float(scores[rows[0]])
+            statistics = {"s_top": s_top, "margin": s_top - float(np.median(scores))}
         results = []
         for row in rows:
             result = {
                 "video_id": str(self.video_ids[row]),
                 "time_s": round(float(self.timestamps[row]), 3),
                 "score": round(float(scores[row]), 6),
+                **statistics,
             }
             if include_view:
                 winner = winners[row]

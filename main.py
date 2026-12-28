@@ -6,6 +6,7 @@ import sys
 from pathlib import Path
 from time import perf_counter
 
+from rejection import DEFAULT_THRESHOLDS, RULE_NAMES, load_policy
 from retrieval import SearchIndex, build_index
 from views import DEFAULT_VIEW_STRATEGY, VIEW_NAMES
 
@@ -44,21 +45,23 @@ def search_batch(args):
     if args.details_out and args.out.resolve() == args.details_out.resolve():
         raise ValueError("--details-out must differ from --out")
     queries = read_queries(args.queries)
+    policy = load_policy(args.rejection, args.thresholds)
     answers, details, elapsed_ms = [], [], []
     if queries:
         index = SearchIndex(args.index)
-        index.search(queries[0]["text"])  # Warm model and search path outside measurement.
+        index.search(queries[0]["text"], include_statistics=True)
         for repeat in range(args.benchmark_repeats):
             save_details = repeat == 0 and args.details_out is not None
             for query in queries:
                 start = perf_counter()
-                best = index.search(query["text"], include_view=save_details)[0]
+                best = index.search(
+                    query["text"], include_view=save_details, include_statistics=True,
+                )[0]
+                result = policy.answer(query["id"], best)
                 elapsed_ms.append((perf_counter() - start) * 1000)
                 if repeat == 0:
-                    result = {"id": query["id"], "status": "FOUND", **best}
                     if save_details:
-                        details.append(result.copy())
-                        del result["view"], result["box"]
+                        details.append({"id": query["id"], "status": result["status"], **best})
                     answers.append(result)
 
     write_json(args.out, answers)
@@ -90,7 +93,9 @@ def main():
     search.add_argument("--queries", required=True, type=Path)
     search.add_argument("--out", required=True, type=Path)
     search.add_argument("--benchmark-repeats", default=1, type=positive_int)
-    search.add_argument("--details-out", type=Path, help="Also save winning view names and source boxes")
+    search.add_argument("--details-out", type=Path, help="Save the top candidate, cosine score and margin")
+    search.add_argument("--rejection", choices=RULE_NAMES, default="score-margin")
+    search.add_argument("--thresholds", type=Path, default=DEFAULT_THRESHOLDS)
 
     query = commands.add_parser("query", help="Print ranked frames for one text query")
     query.add_argument("--index", required=True, type=Path)

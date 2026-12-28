@@ -1,0 +1,14 @@
+{
+  "always": {
+    "score_threshold": null,
+    "margin_threshold": null
+  },
+  "score-only": {
+    "score_threshold": 0.29465359449386597,
+    "margin_threshold": null
+  },
+  "score-margin": {
+    "score_threshold": 0.29465359449386597,
+    "margin_threshold": 0.06046144664287567
+  }
+}
