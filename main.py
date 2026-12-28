@@ -7,7 +7,7 @@ from pathlib import Path
 from time import perf_counter
 
 from retrieval import SearchIndex, build_index
-from views import VIEW_NAMES
+from views import DEFAULT_VIEW_STRATEGY, VIEW_NAMES
 
 
 def positive_int(value):
@@ -80,7 +80,10 @@ def main():
     index.add_argument("--out", required=True, type=Path)
     index.add_argument("--sample-interval", default=0.5, type=positive_float, metavar="SECONDS")
     index.add_argument("--batch-size", default=8, type=positive_int)
-    index.add_argument("--view-strategy", default="center", choices=VIEW_NAMES)
+    index.add_argument(
+        "--view-strategy", default=DEFAULT_VIEW_STRATEGY, choices=VIEW_NAMES,
+        help=f"frame preprocessing strategy (default: {DEFAULT_VIEW_STRATEGY})",
+    )
 
     search = commands.add_parser("search", help="Write one best result per JSON query")
     search.add_argument("--index", required=True, type=Path)

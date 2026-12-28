@@ -10,7 +10,7 @@ import numpy as np
 import torch
 from transformers import CLIPImageProcessor, CLIPModel, CLIPTokenizerFast
 
-from views import VIEW_NAMES, frame_views, max_over_views
+from views import DEFAULT_VIEW_STRATEGY, VIEW_NAMES, frame_views, max_over_views
 
 
 MODEL_ID = "openai/clip-vit-base-patch32"
@@ -73,7 +73,7 @@ def sample_frames(path, interval):
         next_time = (math.floor((time_s + 1e-9) / interval) + 1) * interval
 
 
-def build_index(videos, output, interval, batch_size, view_strategy="center"):
+def build_index(videos, output, interval, batch_size, view_strategy=DEFAULT_VIEW_STRATEGY):
     paths = video_files(videos)
     if not paths:
         raise ValueError(f"No MP4 files found in {videos}")

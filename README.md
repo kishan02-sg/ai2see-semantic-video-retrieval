@@ -1,6 +1,6 @@
 # AI2SEE semantic video retrieval
 
-Stage 1 searches a folder of MP4s with natural language and returns the highest-scoring frame across the collection. The index and the model run on CPU.
+The CLI searches a folder of MP4s with natural language and returns the highest-scoring frame across the collection. The index and the model run on CPU. The Stage 2 default uses a letterboxed full frame.
 
 ## Setup
 
@@ -17,22 +17,22 @@ On Linux, create and activate the environment with `python3.12 -m venv .venv` an
 
 ## Run
 
-The evaluator can use its own paths and filenames. `search` accepts a JSON array of `{id, text}` objects and writes one `{id, status, video_id, time_s, score}` record per query in input order. The video ID is the MP4 filename stem.
+The evaluator can use its own paths and filenames. `search` accepts a JSON array of `{id, text}` objects and writes one `{id, status, video_id, time_s, score}` record per query in input order. The video ID is the MP4 filename stem. The packet shows `answers.json` at the repository root as its example output. The committed file contains the 13 answers from the Stage 2 letterbox run. [Current answers](answers.json)
 
 ```shell
 python main.py index --videos videos --out index
 python main.py search --index index --queries queries.json --out answers.json
 ```
 
-These commands reproduce the Stage 1 run with the extracted packet and generate the contact sheet locally.
+These commands reproduce the Stage 1 center-crop run with the extracted packet and generate the contact sheet locally.
 
 ```shell
-python main.py index --videos data/videos --out index
-python main.py search --index index --queries data/queries.json --out answers.json --benchmark-repeats 5
-python main.py contact-sheet --videos data/videos --answers answers.json
+python main.py index --videos data/videos --out data/stage1-reproduction/index --view-strategy center
+python main.py search --index data/stage1-reproduction/index --queries data/queries.json --out data/stage1-reproduction/answers.json --benchmark-repeats 5
+python main.py contact-sheet --videos data/videos --answers data/stage1-reproduction/answers.json
 ```
 
-The sheet at `data/contact-sheet.png` labels each winning frame with the query ID, video ID, timestamp, and score. It contains source imagery and stays local. The committed `answers.json` is the text record of those frames.
+The sheet at `data/contact-sheet.png` labels each winning frame with the query ID, video ID, timestamp, and score. It contains source imagery and stays local. The original Stage 1 answers are archived separately. [Stage 1 answers](results/stage1/answers.json)
 
 The `query` command prints alternatives across the archive.
 
@@ -135,7 +135,7 @@ Each result lists `video / seconds / cosine`. I checked the original frame, with
 
 Changes use the three manual grades, ordered match, partial, miss. Under a confirmed-match-only comparison, B gains Q08 and loses Q01. C preserves the same set of confirmed matches as A. The exact output files retain the evaluator's schema. [A answers](results/stage2/center.json), [B answers](results/stage2/letterbox.json), [C answers](results/stage2/tiles.json)
 
-### Failure diagnosis and default
+### Failure diagnosis
 
 - **Q05, wrong temporal condition.** A scores a frame with the bus still in the foreground. C finds the requested walking direction but places the pedestrian at a time with a visible bus on the far road.
 - **Q08, small object with context near the crop boundary.** A picks the hallway table. In the original gym frame at V3 0 s, the dispensers are close to the center-crop boundary, which cuts out nearby bleacher context and part of the table. The pre-edit prediction was that the bottom-left tile could recover this evidence. B selects the correct gym table. C scores a bottom-right tile of the hallway table highest, the same frame and tile that wins for Q09. The higher cosine reflects a stronger local match to the wrong scene.
@@ -144,7 +144,45 @@ Changes use the three manual grades, ordered match, partial, miss. Under a confi
 - **Q12, wrong interaction timestamp.** A finds the gym with the blue-shirted person away from the drinks table. B/C move close to the action. The frame with the arm extended is on the sampling grid, so the remaining miss is in ranking the moment.
 - **Q13, wrong action phase.** A finds the correct snack table with the blue-shirted person already standing. The same issue persists for B/C.
 
-`center` remains the default. Tiling adds partial evidence for Q05 and Q12 and yields zero additional confirmed matches on these questions. It also costs about four times the indexing time and five times the index bytes of A. Letterboxing recovers Q08 with a much smaller index than tiles, and it regresses Q01. Spatial relations and the exact phase of short actions remain weak under single-frame cosine ranking.
+Tiling adds partial evidence for Q05 and Q12 and yields zero additional confirmed matches on these questions. It costs about four times the indexing time and five times the index bytes of A. Its maximum also raises the score of the Q08 hallway distractor, which matters when setting rejection thresholds. Spatial relations and the exact phase of short actions remain weak under single-frame cosine ranking.
+
+### Cached fusion follow-up and shipped default
+
+D takes the maximum of the center and letterbox cosine scores for each frame. E takes their arithmetic mean. I checked that the cached indexes agreed on the source timestamps and reused their embeddings. Both ranked the same 480 frames for the same 13 questions. The table gives `video / seconds / score` and the grade from the local contact-sheet and neighboring-frame review.
+
+| Query | D · Max | E · Mean | Frame check |
+| --- | --- | --- | --- |
+| Q01 | V1 / 47 / 0.288750 | V4 / 56 / 0.275988 | D match. E picks the locker hallway. |
+| Q02 | V2 / 17.5 / 0.320535 | V2 / 19 / 0.305183 | Both match the white bus in the foreground. |
+| Q03 | V2 / 35.5 / 0.292628 | V2 / 35.5 / 0.279189 | Both match the cyclist among parked cars. |
+| Q04 | V1 / 8.5 / 0.268728 | V1 / 8.5 / 0.258725 | Both match the person seated on the pink bench. |
+| Q05 | V2 / 17.5 / 0.238538 | V2 / 19 / 0.226922 | Both miss. The bus is still in the foreground. |
+| Q06 | V1 / 39.5 / 0.226140 | V1 / 8.5 / 0.204294 | Both source frames show the camo backpack on the bench. |
+| Q07 | V2 / 55 / 0.239499 | V2 / 48.5 / 0.232234 | Both source frames show the hydrant. |
+| Q08 | V4 / 11.5 / 0.258569 | V3 / 54.5 / 0.249630 | E finds the gym dispensers. D picks the hallway table. |
+| Q09 | V4 / 21 / 0.288671 | V4 / 4.5 / 0.274075 | Both match the orange packets by the lockers. |
+| Q10 | V3 / 40.5 / 0.319240 | V3 / 38.5 / 0.311739 | Both miss. The red-shirted person overlaps the chair block's horizontal span. |
+| Q11 | V1 / 4 / 0.279192 | V1 / 4 / 0.260466 | Both miss the requested person bending over a bag. |
+| Q12 | V3 / 54.5 / 0.294654 | V3 / 35 / 0.285124 | D is partial and lands just after the reach. E shows the blue-shirted person away from the table. |
+| Q13 | V4 / 58 / 0.294307 | V4 / 43.5 / 0.284883 | Both miss. The blue-shirted person is already upright. |
+
+| Variant | Confirmed / partial / miss | Improved / worsened / unchanged vs. A |
+| --- | --- | --- |
+| A | 7 / 1 / 5 | Reference |
+| D | 7 / 1 / 5 | 1 / 1 / 11 |
+| E | 7 / 0 / 6 | 1 / 2 / 10 |
+
+Both fusions require two embedded views per frame, or 960 on this corpus. A fresh build is estimated at 159.357 s by summing the measured A and B indexing times. That estimate includes two passes through the footage. The packed cache measured 1,991,798 bytes. Prototype warm medians were 20.333 ms for D and 20.908 ms for E over 65 calls each after warm-up. These timings include text encoding and ranking. [D answers](results/stage2/fusion-max.json), [E answers](results/stage2/fusion-mean.json), [fusion timing records](results/stage2/fusion-metrics.json)
+
+**`letterbox` ships as the default.** D traded the Q10 partial for Q12. E gained Q08, lost Q01, and lost the Q10 partial. Letterbox preserves the edge evidence involved in Q06, Q07, and Q08, and it keeps a single view per frame. It has seven confirmed matches, recovers Q08, and regresses Q01 on this set. `center` remains available to reproduce Stage 1.
+
+Recompute D and E with the existing Stage 2 center and letterbox caches. Substitute the paths to your cached indexes if they differ.
+
+```shell
+python -m scripts.evaluate_fusions --center data/stage2/center/index --letterbox data/stage2/letterbox/index --queries data/stage2/queries.json --out data/stage2/fusion-review
+python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/fusion-review/fusion-max.json --out data/stage2/fusion-review/max-contact-sheet.png
+python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/fusion-review/fusion-mean.json --out data/stage2/fusion-review/mean-contact-sheet.png
+```
 
 ## Data credit
 

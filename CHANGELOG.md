@@ -2,6 +2,8 @@
 
 ## Stage 2
 
+- Evaluated max and mean fusion from cached center and letterbox embeddings and recorded their frame reviews and costs.
+- Made letterbox the default and updated the root answer file to the combined Stage 2 queries. Archived the Stage 1 answers.
 - Added letterboxed full frames and overlapping tiles with max-over-views scoring.
 - Added optional winning-view evidence and contact-sheet overlays while preserving the evaluator JSON interface and loading legacy indexes.
 - Added packet preparation, geometry and scoring tests, and the frozen-baseline comparison on the combined packet corpus.

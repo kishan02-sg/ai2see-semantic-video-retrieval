@@ -1,0 +1,13 @@
+{
+  "frames": 480,
+  "embedded_views": 960,
+  "packed_index_bytes": 1991798,
+  "max": {
+    "warm_query_runs": 65,
+    "warm_query_median_ms": 20.333
+  },
+  "mean": {
+    "warm_query_runs": 65,
+    "warm_query_median_ms": 20.908
+  }
+}

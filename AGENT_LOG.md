@@ -10,5 +10,11 @@
 
 - **Instruction.** Run the frozen Stage 1 code on the combined packets before editing. Compare center crop, letterbox, and tiled letterbox with the same CLIP weights, timestamps, questions, and ranking rule.
 - **Check.** Inspected Q08 in the original gym and hallway frames before editing. The frozen result selected a hallway table. In the gym, CLIP's center crop excluded near-bleacher context and a section of the drinks table. Predicted that the bottom-left tile could make the dispensers easier to retrieve.
-- **Decision.** Letterboxing recovered Q08. The tiled index instead ranked a hallway table tile first. Reviewed the original frames and neighboring timestamps, and kept center crop as the default because tiling added index cost without adding a confirmed match on this set.
-- **Verification.** Passed the letterbox, overlapping tile, and max-over-views tests. Reproduced the frozen answers with the current default and confirmed that the original Stage 1 index still returns its committed answers.
+- **Decision.** Letterboxing recovered Q08. The tiled index ranked a hallway table tile first. After reviewing the original frames and neighboring timestamps, kept center crop as the initial comparison default.
+- **Verification.** Passed the letterbox, overlapping tile, and max-over-views tests. Reproduced the frozen answers with the center strategy and confirmed that the original Stage 1 index returns its archived answers.
+
+## Stage 2 follow-up
+
+- **Instruction.** Score max and mean fusion from the existing image embeddings. Use the same frame-review grades and apply the default-selection rule.
+- **Check.** Aligned the cached frame rows and rescored the original queries. The contact sheets confirmed that max traded the Q10 partial for Q12, and mean recovered Q08 while losing Q01 and the Q10 partial.
+- **Decision.** Shipped letterbox to preserve frame-edge evidence with one embedded view per frame. The root answer file now records the 13 letterbox answers, with the earlier five saved in the Stage 1 archive.

@@ -9,6 +9,7 @@ VIEW_NAMES = {
     "letterbox": ("full",),
     "tiles": ("full", "top-left", "top-right", "bottom-left", "bottom-right"),
 }
+DEFAULT_VIEW_STRATEGY = "letterbox"
 TILE_OVERLAP = 0.20
 # CLIP's RGB channel means in byte space, so padded pixels normalize near zero.
 PADDING_RGB = (123, 117, 104)
