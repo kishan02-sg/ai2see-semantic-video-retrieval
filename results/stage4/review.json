@@ -1,0 +1,545 @@
+[
+  {
+    "id": "Q01",
+    "present": true,
+    "baseline": {
+      "id": "Q01",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 49,
+      "score": 0.283892
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q01",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 49,
+      "score": 0.283892
+    },
+    "target_correct": false,
+    "check": "The top candidate is the locker hallway. V1 at 47 s shows the waiting area and rows of benches."
+  },
+  {
+    "id": "Q02",
+    "present": true,
+    "baseline": {
+      "id": "Q02",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 17.5,
+      "score": 0.320535
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q02",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 17.5,
+      "score": 0.320535
+    },
+    "target_correct": true,
+    "check": "The white bus is visible at the top timestamp. V2 at 17.5 s shows the large white bus in the foreground."
+  },
+  {
+    "id": "Q03",
+    "present": true,
+    "baseline": {
+      "id": "Q03",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 30.5,
+      "score": 0.283474
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q03",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 30.5,
+      "score": 0.283474
+    },
+    "target_correct": true,
+    "check": "The cyclist and the parked cars are visible. V2 at 30.5 s shows a cyclist in the lot among parked cars."
+  },
+  {
+    "id": "Q04",
+    "present": true,
+    "baseline": {
+      "id": "Q04",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 27,
+      "score": 0.252546
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q04",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 27,
+      "score": 0.252546
+    },
+    "target_correct": true,
+    "check": "The requested seat, person and window are visible. V1 at 27 s shows a person seated on the pink bench near the window."
+  },
+  {
+    "id": "Q05",
+    "present": true,
+    "baseline": {
+      "id": "Q05",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 17.5,
+      "score": 0.238538
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q05",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 49,
+      "score": 0.25195
+    },
+    "target_correct": false,
+    "check": "The baseline shows a bus. The new result has the leftward pedestrian but a bus is visible at upper right. At 18.5 s the foreground bus is still crossing. A clearer requested moment is V2 at 47 s.",
+    "events_s": [
+      18.5,
+      49
+    ],
+    "both_events_correct": false,
+    "reverse_status": "FOUND",
+    "reverse_events_s": [
+      29,
+      30.5
+    ],
+    "reverse_correct": false,
+    "reverse_check": "Both times show the cyclist. Neither shows the pedestrian walking left before departure."
+  },
+  {
+    "id": "Q06",
+    "present": true,
+    "baseline": {
+      "id": "Q06",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 3.5,
+      "score": 0.190681
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q06",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 3.5,
+      "score": 0.190681
+    },
+    "target_correct": true,
+    "check": "The backpack is visible on the bench. V1 at 3.5 s shows a camouflage backpack on a black bench."
+  },
+  {
+    "id": "Q07",
+    "present": true,
+    "baseline": {
+      "id": "Q07",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 30,
+      "score": 0.230535
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q07",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 30,
+      "score": 0.230535
+    },
+    "target_correct": true,
+    "check": "The small hydrant is visible in the original frame. V2 at 30 s shows the red hydrant on grass near the left edge."
+  },
+  {
+    "id": "Q08",
+    "present": true,
+    "baseline": {
+      "id": "Q08",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 55.5,
+      "score": 0.254112
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q08",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 55.5,
+      "score": 0.254112
+    },
+    "target_correct": true,
+    "check": "The dispensers and bleachers are visible. V3 at 55.5 s shows the silver dispensers by the gym bleachers."
+  },
+  {
+    "id": "Q09",
+    "present": true,
+    "baseline": {
+      "id": "Q09",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 4.5,
+      "score": 0.265715
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q09",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 4.5,
+      "score": 0.265715
+    },
+    "target_correct": true,
+    "check": "The packets and the locker-lined setting are visible. V4 at 4.5 s shows orange packets on the table by the lockers."
+  },
+  {
+    "id": "Q10",
+    "present": true,
+    "baseline": {
+      "id": "Q10",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.5,
+      "score": 0.31924
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q10",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 40.5,
+      "score": 0.31924
+    },
+    "target_correct": false,
+    "check": "At 40.5 s the person in red is behind chairs within their horizontal span. V3 near 8 s shows the person in red standing to the left of the full chair block."
+  },
+  {
+    "id": "Q11",
+    "present": true,
+    "baseline": {
+      "id": "Q11",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 1.5,
+      "score": 0.24722
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q11",
+      "status": "FOUND",
+      "video_id": "V1",
+      "time_s": 1.5,
+      "score": 0.24722
+    },
+    "target_correct": false,
+    "check": "The top waiting-room frame shows a person walking. Near V4 27.5 s the person with a high bun, dark jacket and green shoes bends over a floor bag."
+  },
+  {
+    "id": "Q12",
+    "present": true,
+    "baseline": {
+      "id": "Q12",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 54.5,
+      "score": 0.294654
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q12",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 54.5,
+      "score": 0.294654
+    },
+    "target_correct": false,
+    "check": "At 54.5 s the arm is already drawn back. Partial in the Stage 2 review. The light-blue shirt and arm extended toward the drinks table are visible near V3 54 s."
+  },
+  {
+    "id": "Q13",
+    "present": true,
+    "baseline": {
+      "id": "Q13",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 43.5,
+      "score": 0.283129
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q13",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 43.5,
+      "score": 0.283129
+    },
+    "target_correct": false,
+    "check": "At 43.5 s the blue-shirted person is already upright. V4 around 9.5 s shows the blue-shirted person rising from the chair behind the table."
+  },
+  {
+    "id": "Q14",
+    "present": false,
+    "baseline": {
+      "id": "Q14",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 50.5,
+      "score": 0.291538
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q14",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 50.5,
+      "score": 0.291538
+    },
+    "target_correct": false,
+    "check": "The top gym frame shows walkers and chairs. The gym sequence shows people on foot. The visible cycling sequence is outside in V2."
+  },
+  {
+    "id": "Q15",
+    "present": true,
+    "baseline": {
+      "id": "Q15",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 51,
+      "score": 0.263141
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q15",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 51,
+      "score": 0.263141
+    },
+    "target_correct": false,
+    "check": "The top candidate is the locker hallway. V1 at 27 s shows a freestanding sign on a slim pole on the far left by the pale wall."
+  },
+  {
+    "id": "Q16",
+    "present": false,
+    "baseline": {
+      "id": "Q16",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 15.5,
+      "score": 0.286814
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q16",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 15.5,
+      "score": 0.286814
+    },
+    "target_correct": false,
+    "check": "The top candidate shows that white coach. The bus passing the parked cars in V2 is a white coach."
+  },
+  {
+    "id": "Q17",
+    "present": true,
+    "baseline": {
+      "id": "Q17",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 33.5,
+      "score": 0.228276
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q17",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 33.5,
+      "score": 0.228276
+    },
+    "target_correct": false,
+    "check": "The top candidate shows a dark bag on the hallway floor. V1 at 27 s shows a light-colored handbag on the black bench beside the seated person in a light top."
+  },
+  {
+    "id": "Q18",
+    "present": false,
+    "baseline": {
+      "id": "Q18",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 43.5,
+      "score": 0.291915
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q18",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 43.5,
+      "score": 0.291915
+    },
+    "target_correct": false,
+    "check": "The top hallway frame shows bareheaded customers. The reviewed locker-hallway sequence has no visible bright yellow motorcycle helmet."
+  },
+  {
+    "id": "Q19",
+    "present": true,
+    "baseline": {
+      "id": "Q19",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 56,
+      "score": 0.239293
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q19",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 56,
+      "score": 0.239293
+    },
+    "target_correct": false,
+    "check": "At 56 s the customer is beside the table with their hand withdrawn. V4 near 51.5 s shows the customer with dark sunglasses reaching across the table during the exchange."
+  },
+  {
+    "id": "Q20",
+    "present": false,
+    "baseline": {
+      "id": "Q20",
+      "status": "NOT_FOUND"
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q20",
+      "status": "NOT_FOUND"
+    },
+    "target_correct": true,
+    "check": "The top candidate is the outdoor cyclist. The pink bench in V1 has no parked red bicycle beside it. The bicycle is in the parking lot clip."
+  },
+  {
+    "id": "Q21",
+    "present": true,
+    "baseline": {
+      "id": "Q21",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 49,
+      "score": 0.301628
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q21",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 49,
+      "score": 0.301628
+    },
+    "target_correct": true,
+    "check": "The dark pedestrian is visible on the driveway to the left of the red SUV."
+  },
+  {
+    "id": "Q22",
+    "present": true,
+    "baseline": {
+      "id": "Q22",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 17.5,
+      "score": 0.224938
+    },
+    "baseline_correct": false,
+    "stage4": {
+      "id": "Q22",
+      "status": "FOUND",
+      "video_id": "V2",
+      "time_s": 18,
+      "score": 0.258002
+    },
+    "target_correct": true,
+    "check": "Require visible overlap. At 17.5 s the body of the bus is just short of the orange lift. At 18 s it passes in front of the lift. The cyclist is visible later at 30.5 s.",
+    "events_s": [
+      18,
+      30.5
+    ],
+    "both_events_correct": true,
+    "reverse_status": "NOT_FOUND",
+    "reverse_events_s": null,
+    "reverse_correct": true,
+    "reverse_check": "The cyclist appears after the bus crosses the lift. Rejecting the reverse is correct."
+  },
+  {
+    "id": "Q23",
+    "present": true,
+    "baseline": {
+      "id": "Q23",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 48,
+      "score": 0.23554
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q23",
+      "status": "FOUND",
+      "video_id": "V4",
+      "time_s": 54,
+      "score": 0.210798
+    },
+    "target_correct": true,
+    "check": "The customer stands at the table with the bag on their shoulder at both returned times, after a bend visible at 33.5 s. The predicted bend at 48 s is already upright.",
+    "events_s": [
+      48,
+      54
+    ],
+    "both_events_correct": false,
+    "reverse_status": "FOUND",
+    "reverse_events_s": [
+      54,
+      56
+    ],
+    "reverse_correct": false,
+    "reverse_check": "The shoulder bag is visible at 54 s but there is no bend over it at 56 s. An earlier shoulder-to-bend sequence is visible at 21 and 33.5 s."
+  },
+  {
+    "id": "Q24",
+    "present": true,
+    "baseline": {
+      "id": "Q24",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 54.5,
+      "score": 0.295811
+    },
+    "baseline_correct": true,
+    "stage4": {
+      "id": "Q24",
+      "status": "FOUND",
+      "video_id": "V3",
+      "time_s": 50,
+      "score": 0.252242
+    },
+    "target_correct": true,
+    "check": "The light-blue person reaches the table around 43 s and is there at 48.5 s. Both returned times show the dark-clothed person walking left toward the table.",
+    "events_s": [
+      48.5,
+      50
+    ],
+    "both_events_correct": true,
+    "reverse_status": "FOUND",
+    "reverse_events_s": [
+      50,
+      55.5
+    ],
+    "reverse_correct": false,
+    "reverse_check": "By 50 s the light-blue person has already arrived. At 55.5 s they are moving away."
+  }
+]

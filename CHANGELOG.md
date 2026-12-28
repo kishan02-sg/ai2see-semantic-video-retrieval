@@ -1,5 +1,11 @@
 # Changelog
 
+## Stage 4
+
+- Added two-event search for before, after, leading after and then. Select non-overlapping same-video runs and return the requested event with both events in optional diagnostics.
+- Added a bounded text embedding cache, opt-out and single-prompt flags, separate decode and embedding timers, repeated-query benchmarks, reverse probes and synthetic tests.
+- Archived the Stage 3 submission. Saved the 24-query baseline, manual checks, evidence, measurements and final answers. Condensed the README and retained earlier reports in EARLIER_STAGES.md.
+
 ## Stage 3 follow-up
 
 - Replaced the false-accept cap with balanced leave-one-out comparisons for 19 rules. Added per-query diagnostics, decisions and fold thresholds from three cached indexes.

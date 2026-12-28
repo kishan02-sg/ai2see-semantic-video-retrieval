@@ -1,0 +1,26 @@
+{
+  "format_version": 2,
+  "model_id": "openai/clip-vit-base-patch32",
+  "model_revision": "3d74acf9a28c67741b2f4f2ea7635f0aaf6f0268",
+  "device": "cpu",
+  "torch_threads": 4,
+  "sample_interval_s": 0.5,
+  "batch_size": 8,
+  "frames_per_video": {
+    "V1": 120,
+    "V2": 120,
+    "V3": 120,
+    "V4": 120
+  },
+  "view_strategy": "letterbox",
+  "view_names": [
+    "full"
+  ],
+  "frames": 480,
+  "embedded_views": 480,
+  "index_bytes": 1000974,
+  "indexing_s": 118.562,
+  "decode_s": 46.795,
+  "embed_s": 63.699,
+  "model_load_s": 0.758
+}

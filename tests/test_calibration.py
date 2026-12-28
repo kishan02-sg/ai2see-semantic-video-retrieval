@@ -81,7 +81,7 @@ class CalibrationTests(unittest.TestCase):
 
     def test_submission_preserves_rank_and_schema(self):
         policy = load_policy(DEFAULT_RULE, DEFAULT_THRESHOLDS)
-        answers = json.loads((ROOT / "answers.json").read_text(encoding="utf-8"))
+        answers = saved("answers.json")
         for answer, base, detail, row in zip(answers, saved("baseline.json"), saved("submission.json"),
                                               saved("features.json"), strict=True):
             for key in ("id", "video_id", "time_s", "score"):

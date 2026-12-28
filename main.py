@@ -8,6 +8,7 @@ from time import perf_counter
 
 from rejection import DEFAULT_RULE, DEFAULT_THRESHOLDS, RUNTIME_RULES, load_policy
 from retrieval import SearchIndex, build_index
+from temporal import parse_temporal, sequence_answer
 from views import DEFAULT_VIEW_STRATEGY, VIEW_NAMES
 
 
@@ -41,6 +42,16 @@ def write_json(path, entries):
     path.write_text(json.dumps(entries, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 
 
+def search_one(index, query, policy, *, single_prompt=False, include_view=False):
+    sequence = None if single_prompt else parse_temporal(query["text"])
+    if sequence:
+        scores = [index.timeline(text)[0] for text in (sequence.first, sequence.second)]
+        return sequence_answer(query["id"], sequence, scores, index.video_ids, index.timestamps, policy)
+    best = index.search(query["text"], include_view=include_view, include_statistics=True)[0]
+    result = policy.answer(query["id"], best)
+    return result, {"id": query["id"], "status": result["status"], **best}
+
+
 def search_batch(args):
     if args.details_out and args.out.resolve() == args.details_out.resolve():
         raise ValueError("--details-out must differ from --out")
@@ -48,20 +59,20 @@ def search_batch(args):
     policy = load_policy(args.rejection, args.thresholds)
     answers, details, elapsed_ms = [], [], []
     if queries:
-        index = SearchIndex(args.index)
-        index.search(queries[0]["text"], include_statistics=True)
+        index = SearchIndex(args.index, cache_text=not args.no_text_cache)
+        if args.benchmark_repeats > 1:
+            for query in queries:
+                search_one(index, query, policy, single_prompt=args.single_prompt)
         for repeat in range(args.benchmark_repeats):
             save_details = repeat == 0 and args.details_out is not None
             for query in queries:
                 start = perf_counter()
-                best = index.search(
-                    query["text"], include_view=save_details, include_statistics=True,
-                )[0]
-                result = policy.answer(query["id"], best)
+                result, detail = search_one(index, query, policy, single_prompt=args.single_prompt,
+                                            include_view=save_details)
                 elapsed_ms.append((perf_counter() - start) * 1000)
                 if repeat == 0:
                     if save_details:
-                        details.append({"id": query["id"], "status": result["status"], **best})
+                        details.append(detail)
                     answers.append(result)
 
     write_json(args.out, answers)
@@ -69,8 +80,9 @@ def search_batch(args):
         write_json(args.details_out, details)
     print(json.dumps({
         "queries": len(answers),
-        "warm_query_runs": len(elapsed_ms),
-        "warm_query_median_ms": round(statistics.median(elapsed_ms), 3) if elapsed_ms else None,
+        "query_runs": len(elapsed_ms),
+        "full_warmup_pass": args.benchmark_repeats > 1,
+        "query_median_ms": round(statistics.median(elapsed_ms), 3) if elapsed_ms else None,
     }, indent=2), file=sys.stderr)
 
 
@@ -93,7 +105,9 @@ def main():
     search.add_argument("--queries", required=True, type=Path)
     search.add_argument("--out", required=True, type=Path)
     search.add_argument("--benchmark-repeats", default=1, type=positive_int)
-    search.add_argument("--details-out", type=Path, help="Save candidate, cosine, margin and temporal mean")
+    search.add_argument("--details-out", type=Path, help="Save raw candidates and temporal evidence")
+    search.add_argument("--single-prompt", action="store_true", help="Reproduce pre-Stage 4 rankings")
+    search.add_argument("--no-text-cache", action="store_true", help="Encode even repeated text")
     search.add_argument("--rejection", choices=RUNTIME_RULES, default=DEFAULT_RULE,
                         help=f"gate applied after ranking (default: {DEFAULT_RULE})")
     search.add_argument("--thresholds", type=Path, default=DEFAULT_THRESHOLDS)

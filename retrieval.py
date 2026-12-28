@@ -1,6 +1,7 @@
 import json
 import math
 import os
+from functools import lru_cache
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from time import perf_counter
@@ -90,10 +91,21 @@ def build_index(videos, output, interval, batch_size, view_strategy=DEFAULT_VIEW
     letterboxed = view_strategy != "center"
     embeddings, video_ids, timestamps, boxes = [], [], [], []
     frame_counts = {}
+    decode_s = embed_s = 0.0
+
+    def encode_batch(images):
+        nonlocal embed_s
+        tick = perf_counter()
+        embeddings.append(encoder.images(images, letterboxed=letterboxed))
+        embed_s += perf_counter() - tick
+        images.clear()
+
     for path in paths:
         batch = []
         frame_counts[path.stem] = 0
+        tick = perf_counter()
         for time_s, image in sample_frames(path, interval):
+            decode_s += perf_counter() - tick
             views = frame_views(image, view_strategy, image_size)
             video_ids.append(path.stem)
             timestamps.append(time_s)
@@ -102,10 +114,11 @@ def build_index(videos, output, interval, batch_size, view_strategy=DEFAULT_VIEW
             for _, view in views:
                 batch.append(view)
                 if len(batch) == batch_size:
-                    embeddings.append(encoder.images(batch, letterboxed=letterboxed))
-                    batch.clear()
+                    encode_batch(batch)
+            tick = perf_counter()
+        decode_s += perf_counter() - tick
         if batch:
-            embeddings.append(encoder.images(batch, letterboxed=letterboxed))
+            encode_batch(batch)
         if not frame_counts[path.stem]:
             raise ValueError(f"No decoded frames with timestamps in {path.name}")
 
@@ -143,12 +156,14 @@ def build_index(videos, output, interval, batch_size, view_strategy=DEFAULT_VIEW
         "embedded_views": len(timestamps) * len(view_names),
         "index_bytes": destination.stat().st_size,
         "indexing_s": round(perf_counter() - started, 3),
+        "decode_s": round(decode_s, 3),
+        "embed_s": round(embed_s, 3),
         "model_load_s": round(model_load_s, 3),
     }
 
 
 class SearchIndex:
-    def __init__(self, directory):
+    def __init__(self, directory, *, cache_text=True):
         with np.load(directory / INDEX_FILENAME, allow_pickle=False) as saved:
             metadata = json.loads(saved["metadata"].item())
             version = metadata["format_version"]
@@ -159,11 +174,17 @@ class SearchIndex:
             self.timestamps = saved["timestamps"]
             self.view_names = metadata.get("view_names", VIEW_NAMES["center"])
             self.boxes = saved["boxes"] if version == 2 else None
+        started = perf_counter()
         self.encoder = ClipEncoder(metadata["model_id"], metadata["model_revision"])
+        self.model_load_s = perf_counter() - started
+        self.text_features = lru_cache(maxsize=256 if cache_text else 0)(self.encoder.text)
+
+    def timeline(self, text):
+        view_scores = (self.embeddings @ self.text_features(text)).reshape(-1, len(self.view_names))
+        return max_over_views(view_scores)
 
     def search(self, text, top_k=1, *, include_view=False, include_statistics=False):
-        view_scores = (self.embeddings @ self.encoder.text(text)).reshape(-1, len(self.view_names))
-        scores, winners = max_over_views(view_scores)
+        scores, winners = self.timeline(text)
         if top_k == 1:
             rows = [int(scores.argmax())]
         else:
