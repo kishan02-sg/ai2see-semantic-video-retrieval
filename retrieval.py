@@ -10,6 +10,7 @@ import numpy as np
 import torch
 from transformers import CLIPImageProcessor, CLIPModel, CLIPTokenizerFast
 
+from rejection import temporal_mean
 from views import DEFAULT_VIEW_STRATEGY, VIEW_NAMES, frame_views, max_over_views
 
 
@@ -170,7 +171,11 @@ class SearchIndex:
         statistics = {}
         if include_statistics:
             s_top = float(scores[rows[0]])
-            statistics = {"s_top": s_top, "margin": s_top - float(np.median(scores))}
+            statistics = {
+                "s_top": s_top,
+                "margin": s_top - float(np.median(scores)),
+                "mean_2s": temporal_mean(scores, self.video_ids, self.timestamps, rows[0]),
+            }
         results = []
         for row in rows:
             result = {

@@ -6,7 +6,7 @@ import sys
 from pathlib import Path
 from time import perf_counter
 
-from rejection import DEFAULT_THRESHOLDS, RULE_NAMES, load_policy
+from rejection import DEFAULT_RULE, DEFAULT_THRESHOLDS, RUNTIME_RULES, load_policy
 from retrieval import SearchIndex, build_index
 from views import DEFAULT_VIEW_STRATEGY, VIEW_NAMES
 
@@ -93,8 +93,9 @@ def main():
     search.add_argument("--queries", required=True, type=Path)
     search.add_argument("--out", required=True, type=Path)
     search.add_argument("--benchmark-repeats", default=1, type=positive_int)
-    search.add_argument("--details-out", type=Path, help="Save the top candidate, cosine score and margin")
-    search.add_argument("--rejection", choices=RULE_NAMES, default="score-margin")
+    search.add_argument("--details-out", type=Path, help="Save candidate, cosine, margin and temporal mean")
+    search.add_argument("--rejection", choices=RUNTIME_RULES, default=DEFAULT_RULE,
+                        help=f"gate applied after ranking (default: {DEFAULT_RULE})")
     search.add_argument("--thresholds", type=Path, default=DEFAULT_THRESHOLDS)
 
     query = commands.add_parser("query", help="Print ranked frames for one text query")

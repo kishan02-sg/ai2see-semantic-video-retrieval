@@ -1,0 +1,802 @@
+[
+  {
+    "id": "Q01",
+    "video_id": "V4",
+    "time_s": 49.0,
+    "s_top": 0.28389155864715576,
+    "margin": 0.0220949649810791,
+    "mean_1s": 0.2811102390289307,
+    "count_1s": 4,
+    "mean_2s": 0.27946556607882184,
+    "count_2s": 8,
+    "gap_p95": 0.006072388589382194,
+    "gap_p99": 0.002244271934032427,
+    "gap_far": 0.0008912980556488037,
+    "video_pairs": 1,
+    "near_pairs": 0,
+    "correlation": 0.9351413877314393,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 47.0
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 49.0
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 37.0
+      }
+    },
+    "parts": {
+      "object": "area",
+      "attribute": "indoor waiting area",
+      "action": "with several rows of benches"
+    },
+    "object": 0.2360038161277771,
+    "attribute": 0.27956897020339966,
+    "action": 0.2493782937526703,
+    "minimum": 0.2360038161277771
+  },
+  {
+    "id": "Q02",
+    "video_id": "V2",
+    "time_s": 17.5,
+    "s_top": 0.3205346465110779,
+    "margin": 0.14687618613243103,
+    "mean_1s": 0.31693490743637087,
+    "count_1s": 4,
+    "mean_2s": 0.31409408648808795,
+    "count_2s": 8,
+    "gap_p95": 0.06268850862979891,
+    "gap_p99": 0.007719344198703848,
+    "gap_far": 0.038472652435302734,
+    "video_pairs": 3,
+    "near_pairs": 2,
+    "correlation": 0.9283906717242968,
+    "peaks": {
+      "center": {
+        "video_id": "V2",
+        "time_s": 18.5
+      },
+      "letterbox": {
+        "video_id": "V2",
+        "time_s": 17.5
+      },
+      "tiles": {
+        "video_id": "V2",
+        "time_s": 20.5
+      }
+    },
+    "parts": {
+      "object": "bus",
+      "attribute": "large white bus",
+      "action": "passing through the foreground of a parking lot"
+    },
+    "object": 0.28436025977134705,
+    "attribute": 0.29112452268600464,
+    "action": 0.2854471504688263,
+    "minimum": 0.28436025977134705
+  },
+  {
+    "id": "Q03",
+    "video_id": "V2",
+    "time_s": 30.5,
+    "s_top": 0.2834743857383728,
+    "margin": 0.13247111439704895,
+    "mean_1s": 0.26412710547447205,
+    "count_1s": 1,
+    "mean_2s": 0.25866808162795174,
+    "count_2s": 2,
+    "gap_p95": 0.03345150649547579,
+    "gap_p99": 0.018833933472633346,
+    "gap_far": 0.017723768949508667,
+    "video_pairs": 3,
+    "near_pairs": 1,
+    "correlation": 0.9398402765961814,
+    "peaks": {
+      "center": {
+        "video_id": "V2",
+        "time_s": 35.5
+      },
+      "letterbox": {
+        "video_id": "V2",
+        "time_s": 30.5
+      },
+      "tiles": {
+        "video_id": "V2",
+        "time_s": 32.0
+      }
+    },
+    "parts": {
+      "object": "someone",
+      "attribute": "a bicycle",
+      "action": "riding a bicycle between parked cars"
+    },
+    "object": 0.207741379737854,
+    "attribute": 0.23658184707164764,
+    "action": 0.286335825920105,
+    "minimum": 0.207741379737854
+  },
+  {
+    "id": "Q04",
+    "video_id": "V1",
+    "time_s": 27.0,
+    "s_top": 0.252545565366745,
+    "margin": 0.016418755054473877,
+    "mean_1s": 0.25068308115005494,
+    "count_1s": 4,
+    "mean_2s": 0.25035344892077976,
+    "count_2s": 8,
+    "gap_p95": 0.0038764089345932062,
+    "gap_p99": 0.0015809151530266075,
+    "gap_far": 0.0018440186977386475,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.8145309202233898,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 8.5
+      },
+      "letterbox": {
+        "video_id": "V1",
+        "time_s": 27.0
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 21.5
+      }
+    },
+    "parts": {
+      "object": "person",
+      "attribute": "a pink or red bench",
+      "action": "seated on a pink or red bench near a window"
+    },
+    "object": 0.209533229470253,
+    "attribute": 0.1684916764497757,
+    "action": 0.18866530060768127,
+    "minimum": 0.1684916764497757
+  },
+  {
+    "id": "Q05",
+    "video_id": "V2",
+    "time_s": 17.5,
+    "s_top": 0.23853759467601776,
+    "margin": 0.07809489965438843,
+    "mean_1s": 0.23076952993869781,
+    "count_1s": 4,
+    "mean_2s": 0.2288827184173796,
+    "count_2s": 8,
+    "gap_p95": 0.016881018131971376,
+    "gap_p99": 0.006731611937284471,
+    "gap_far": 0.005902141332626343,
+    "video_pairs": 3,
+    "near_pairs": 1,
+    "correlation": 0.830087944917938,
+    "peaks": {
+      "center": {
+        "video_id": "V2",
+        "time_s": 19.0
+      },
+      "letterbox": {
+        "video_id": "V2",
+        "time_s": 17.5
+      },
+      "tiles": {
+        "video_id": "V2",
+        "time_s": 56.5
+      }
+    },
+    "parts": {
+      "object": "pedestrian",
+      "attribute": "pedestrian",
+      "action": "walking left across the foreground after the bus and bicycle are gone"
+    },
+    "object": 0.22761501371860504,
+    "attribute": 0.22761501371860504,
+    "action": 0.2309916466474533,
+    "minimum": 0.22761501371860504
+  },
+  {
+    "id": "Q06",
+    "video_id": "V1",
+    "time_s": 3.5,
+    "s_top": 0.1906808316707611,
+    "margin": 0.01892465353012085,
+    "mean_1s": 0.18791010677814485,
+    "count_1s": 4,
+    "mean_2s": 0.1856369972229004,
+    "count_2s": 8,
+    "gap_p95": 0.005564266443252558,
+    "gap_p99": 0.0027690064907074097,
+    "gap_far": 0.0009963512420654297,
+    "video_pairs": 3,
+    "near_pairs": 1,
+    "correlation": 0.5888882295277021,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 39.5
+      },
+      "letterbox": {
+        "video_id": "V1",
+        "time_s": 3.5
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 38.5
+      }
+    },
+    "parts": {
+      "object": "backpack",
+      "attribute": "camouflage-pattern backpack",
+      "action": "resting on a black bench"
+    },
+    "object": 0.17855478823184967,
+    "attribute": 0.17091016471385956,
+    "action": 0.1620807647705078,
+    "minimum": 0.1620807647705078
+  },
+  {
+    "id": "Q07",
+    "video_id": "V2",
+    "time_s": 30.0,
+    "s_top": 0.23053456842899323,
+    "margin": 0.11124984920024872,
+    "mean_1s": 0.22481586337089537,
+    "count_1s": 4,
+    "mean_2s": 0.22232800225416818,
+    "count_2s": 8,
+    "gap_p95": 0.007192046940326685,
+    "gap_p99": 0.003073479682207114,
+    "gap_far": 0.0016721785068511963,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.9592671001845318,
+    "peaks": {
+      "center": {
+        "video_id": "V2",
+        "time_s": 55.0
+      },
+      "letterbox": {
+        "video_id": "V2",
+        "time_s": 30.0
+      },
+      "tiles": {
+        "video_id": "V2",
+        "time_s": 26.5
+      }
+    },
+    "parts": {
+      "object": "hydrant",
+      "attribute": "small red fire hydrant",
+      "action": "on grass at the edge of a parking lot"
+    },
+    "object": 0.23529291152954102,
+    "attribute": 0.2296161949634552,
+    "action": 0.2503913640975952,
+    "minimum": 0.2296161949634552
+  },
+  {
+    "id": "Q08",
+    "video_id": "V3",
+    "time_s": 55.5,
+    "s_top": 0.2541119456291199,
+    "margin": 0.03549981117248535,
+    "mean_1s": 0.25242539644241335,
+    "count_1s": 4,
+    "mean_2s": 0.2510703040493859,
+    "count_2s": 8,
+    "gap_p95": 0.003286302089691162,
+    "gap_p99": 0.0007866197824478172,
+    "gap_far": 0.000765383243560791,
+    "video_pairs": 1,
+    "near_pairs": 0,
+    "correlation": 0.8973609924305949,
+    "peaks": {
+      "center": {
+        "video_id": "V4",
+        "time_s": 11.5
+      },
+      "letterbox": {
+        "video_id": "V3",
+        "time_s": 55.5
+      },
+      "tiles": {
+        "video_id": "V4",
+        "time_s": 56.5
+      }
+    },
+    "parts": {
+      "object": "dispensers",
+      "attribute": "silver drink dispensers",
+      "action": "on a table near the gym bleachers"
+    },
+    "object": 0.18684402108192444,
+    "attribute": 0.13668638467788696,
+    "action": 0.2106686681509018,
+    "minimum": 0.13668638467788696
+  },
+  {
+    "id": "Q09",
+    "video_id": "V4",
+    "time_s": 4.5,
+    "s_top": 0.2657148540019989,
+    "margin": 0.07372051477432251,
+    "mean_1s": 0.26284357309341433,
+    "count_1s": 4,
+    "mean_2s": 0.2603599826494853,
+    "count_2s": 8,
+    "gap_p95": 0.005144163966178894,
+    "gap_p99": 0.0025723105669021584,
+    "gap_far": 0.001240462064743042,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.893024861169401,
+    "peaks": {
+      "center": {
+        "video_id": "V4",
+        "time_s": 21.0
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 4.5
+      },
+      "tiles": {
+        "video_id": "V4",
+        "time_s": 56.5
+      }
+    },
+    "parts": {
+      "object": "packets",
+      "attribute": "orange snack packets",
+      "action": "on a folding table near lockers"
+    },
+    "object": 0.24675729870796204,
+    "attribute": 0.22708068788051605,
+    "action": 0.2592381238937378,
+    "minimum": 0.22708068788051605
+  },
+  {
+    "id": "Q10",
+    "video_id": "V3",
+    "time_s": 40.5,
+    "s_top": 0.31923991441726685,
+    "margin": 0.061354756355285645,
+    "mean_1s": 0.31726672053337096,
+    "count_1s": 4,
+    "mean_2s": 0.3162309593624539,
+    "count_2s": 8,
+    "gap_p95": 0.003622126579284679,
+    "gap_p99": 0.0013436871767044112,
+    "gap_far": 0.0005828738212585449,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.8876038528728735,
+    "peaks": {
+      "center": {
+        "video_id": "V3",
+        "time_s": 0.0
+      },
+      "letterbox": {
+        "video_id": "V3",
+        "time_s": 40.5
+      },
+      "tiles": {
+        "video_id": "V3",
+        "time_s": 29.0
+      }
+    },
+    "parts": {
+      "object": "person",
+      "attribute": "a red top",
+      "action": "standing on the wooden gym floor to the left of the entire block of chairs"
+    },
+    "object": 0.19083723425865173,
+    "attribute": 0.16585621237754822,
+    "action": 0.2761390805244446,
+    "minimum": 0.16585621237754822
+  },
+  {
+    "id": "Q11",
+    "video_id": "V1",
+    "time_s": 1.5,
+    "s_top": 0.24722042679786682,
+    "margin": 0.039279282093048096,
+    "mean_1s": 0.23257516026496888,
+    "count_1s": 3,
+    "mean_2s": 0.23309306055307388,
+    "count_2s": 6,
+    "gap_p95": 0.01978796944022182,
+    "gap_p99": 0.006964217722415955,
+    "gap_far": 0.007358834147453308,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.791917883543459,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 4.0
+      },
+      "letterbox": {
+        "video_id": "V1",
+        "time_s": 1.5
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 57.5
+      }
+    },
+    "parts": {
+      "object": "person",
+      "attribute": "a black jacket, green shoes and a high bun",
+      "action": "bending over a bag on the floor"
+    },
+    "object": 0.21630477905273438,
+    "attribute": 0.1716233789920807,
+    "action": 0.20054638385772705,
+    "minimum": 0.1716233789920807
+  },
+  {
+    "id": "Q12",
+    "video_id": "V3",
+    "time_s": 54.5,
+    "s_top": 0.29465359449386597,
+    "margin": 0.06046144664287567,
+    "mean_1s": 0.2925654947757721,
+    "count_1s": 4,
+    "mean_2s": 0.2906835708353255,
+    "count_2s": 8,
+    "gap_p95": 0.006998482346534718,
+    "gap_p99": 0.002779883146286022,
+    "gap_far": 0.0010436177253723145,
+    "video_pairs": 3,
+    "near_pairs": 1,
+    "correlation": 0.9012645011668491,
+    "peaks": {
+      "center": {
+        "video_id": "V3",
+        "time_s": 8.0
+      },
+      "letterbox": {
+        "video_id": "V3",
+        "time_s": 54.5
+      },
+      "tiles": {
+        "video_id": "V3",
+        "time_s": 54.5
+      }
+    },
+    "parts": {
+      "object": "someone",
+      "attribute": "light blue",
+      "action": "reaching toward the drinks on the table next to the gym bleachers"
+    },
+    "object": 0.1831580251455307,
+    "attribute": 0.17877432703971863,
+    "action": 0.23351815342903137,
+    "minimum": 0.17877432703971863
+  },
+  {
+    "id": "Q13",
+    "video_id": "V4",
+    "time_s": 43.5,
+    "s_top": 0.2831290364265442,
+    "margin": 0.032823383808135986,
+    "mean_1s": 0.27907565236091614,
+    "count_1s": 4,
+    "mean_2s": 0.278574612405565,
+    "count_2s": 8,
+    "gap_p95": 0.007265448570251465,
+    "gap_p99": 0.0038183453679084822,
+    "gap_far": 0.0023159384727478027,
+    "video_pairs": 3,
+    "near_pairs": 1,
+    "correlation": 0.9501858724124211,
+    "peaks": {
+      "center": {
+        "video_id": "V4",
+        "time_s": 58.0
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 43.5
+      },
+      "tiles": {
+        "video_id": "V4",
+        "time_s": 59.0
+      }
+    },
+    "parts": {
+      "object": "person",
+      "attribute": "a blue shirt",
+      "action": "getting up from the chair behind the snack table"
+    },
+    "object": 0.24175524711608887,
+    "attribute": 0.2174733430147171,
+    "action": 0.24316328763961792,
+    "minimum": 0.2174733430147171
+  },
+  {
+    "id": "Q14",
+    "video_id": "V3",
+    "time_s": 50.5,
+    "s_top": 0.2915377616882324,
+    "margin": 0.06021475791931152,
+    "mean_1s": 0.2825103461742401,
+    "count_1s": 4,
+    "mean_2s": 0.28135232130686444,
+    "count_2s": 8,
+    "gap_p95": 0.013995301723480236,
+    "gap_p99": 0.006505415737628972,
+    "gap_far": 0.005295097827911377,
+    "video_pairs": 1,
+    "near_pairs": 0,
+    "correlation": 0.7941445718896087,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 8.5
+      },
+      "letterbox": {
+        "video_id": "V3",
+        "time_s": 50.5
+      },
+      "tiles": {
+        "video_id": "V3",
+        "time_s": 54.0
+      }
+    },
+    "parts": {
+      "object": "cyclist",
+      "attribute": "cyclist",
+      "action": "riding across the wooden floor of the gym"
+    },
+    "object": 0.1807224005460739,
+    "attribute": 0.1807224005460739,
+    "action": 0.2771967947483063,
+    "minimum": 0.1807224005460739
+  },
+  {
+    "id": "Q15",
+    "video_id": "V4",
+    "time_s": 51.0,
+    "s_top": 0.2631407380104065,
+    "margin": 0.03868025541305542,
+    "mean_1s": 0.2615924298763275,
+    "count_1s": 4,
+    "mean_2s": 0.2601970069938236,
+    "count_2s": 8,
+    "gap_p95": 0.004610741138458274,
+    "gap_p99": 0.0017652201652527122,
+    "gap_far": 0.0012464523315429688,
+    "video_pairs": 1,
+    "near_pairs": 0,
+    "correlation": 0.9341125309743211,
+    "peaks": {
+      "center": {
+        "video_id": "V4",
+        "time_s": 27.0
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 51.0
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 46.0
+      }
+    },
+    "parts": {
+      "object": "sign",
+      "attribute": "small freestanding sign",
+      "action": "on a slim black pole beside the pale wall in the waiting room"
+    },
+    "object": 0.19936159253120422,
+    "attribute": 0.2097451090812683,
+    "action": 0.23992222547531128,
+    "minimum": 0.19936159253120422
+  },
+  {
+    "id": "Q16",
+    "video_id": "V2",
+    "time_s": 15.5,
+    "s_top": 0.2868141233921051,
+    "margin": 0.09957504272460938,
+    "mean_1s": 0.2825788617134094,
+    "count_1s": 4,
+    "mean_2s": 0.278980059756173,
+    "count_2s": 8,
+    "gap_p95": 0.021660514175891876,
+    "gap_p99": 0.008142318427562745,
+    "gap_far": 0.013448208570480347,
+    "video_pairs": 3,
+    "near_pairs": 1,
+    "correlation": 0.9631629000509214,
+    "peaks": {
+      "center": {
+        "video_id": "V2",
+        "time_s": 21.0
+      },
+      "letterbox": {
+        "video_id": "V2",
+        "time_s": 15.5
+      },
+      "tiles": {
+        "video_id": "V2",
+        "time_s": 15.5
+      }
+    },
+    "parts": {
+      "object": "bus",
+      "attribute": "bright yellow school bus",
+      "action": "driving past the parked cars"
+    },
+    "object": 0.2752092778682709,
+    "attribute": 0.24290108680725098,
+    "action": 0.26256895065307617,
+    "minimum": 0.24290108680725098
+  },
+  {
+    "id": "Q17",
+    "video_id": "V4",
+    "time_s": 33.5,
+    "s_top": 0.22827553749084473,
+    "margin": 0.03445175290107727,
+    "mean_1s": 0.22452924847602845,
+    "count_1s": 4,
+    "mean_2s": 0.22354093194007874,
+    "count_2s": 8,
+    "gap_p95": 0.003990665078163147,
+    "gap_p99": 0.002139754146337519,
+    "gap_far": 0.0008916705846786499,
+    "video_pairs": 1,
+    "near_pairs": 0,
+    "correlation": 0.8402103785930747,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 8.5
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 33.5
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 25.0
+      }
+    },
+    "parts": {
+      "object": "handbag",
+      "attribute": "light-colored handbag",
+      "action": "seated person wearing a light top"
+    },
+    "object": 0.21781429648399353,
+    "attribute": 0.22851118445396423,
+    "action": 0.1889963299036026,
+    "minimum": 0.1889963299036026
+  },
+  {
+    "id": "Q18",
+    "video_id": "V4",
+    "time_s": 43.5,
+    "s_top": 0.2919149398803711,
+    "margin": 0.08125114440917969,
+    "mean_1s": 0.286560720205307,
+    "count_1s": 4,
+    "mean_2s": 0.2850685152742598,
+    "count_2s": 8,
+    "gap_p95": 0.00855466574430469,
+    "gap_p99": 0.005460874736309074,
+    "gap_far": 0.0025181174278259277,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.8846283355813126,
+    "peaks": {
+      "center": {
+        "video_id": "V4",
+        "time_s": 59.0
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 43.5
+      },
+      "tiles": {
+        "video_id": "V4",
+        "time_s": 53.0
+      }
+    },
+    "parts": {
+      "object": "person",
+      "attribute": "the locker-lined hallway",
+      "action": "wearing a bright yellow motorcycle helmet"
+    },
+    "object": 0.24175524711608887,
+    "attribute": 0.3174164295196533,
+    "action": 0.18808670341968536,
+    "minimum": 0.18808670341968536
+  },
+  {
+    "id": "Q19",
+    "video_id": "V4",
+    "time_s": 56.0,
+    "s_top": 0.23929257690906525,
+    "margin": 0.04100833833217621,
+    "mean_1s": 0.23164196610450744,
+    "count_1s": 4,
+    "mean_2s": 0.23013668921258715,
+    "count_2s": 8,
+    "gap_p95": 0.00973449572920801,
+    "gap_p99": 0.00636846110224723,
+    "gap_far": 0.005584880709648132,
+    "video_pairs": 3,
+    "near_pairs": 0,
+    "correlation": 0.8496381215772294,
+    "peaks": {
+      "center": {
+        "video_id": "V4",
+        "time_s": 21.0
+      },
+      "letterbox": {
+        "video_id": "V4",
+        "time_s": 56.0
+      },
+      "tiles": {
+        "video_id": "V4",
+        "time_s": 59.5
+      }
+    },
+    "parts": {
+      "object": "exchange",
+      "attribute": "exchange",
+      "action": "reaches toward the seller"
+    },
+    "object": 0.2436361014842987,
+    "attribute": 0.2436361014842987,
+    "action": 0.2321353256702423,
+    "minimum": 0.2321353256702423
+  },
+  {
+    "id": "Q20",
+    "video_id": "V2",
+    "time_s": 30.5,
+    "s_top": 0.2065369337797165,
+    "margin": 0.02390553057193756,
+    "mean_1s": 0.18787434697151184,
+    "count_1s": 1,
+    "mean_2s": 0.18293508059448665,
+    "count_2s": 2,
+    "gap_p95": 0.011526076495647436,
+    "gap_p99": 0.008465474694967279,
+    "gap_far": 0.005542844533920288,
+    "video_pairs": 1,
+    "near_pairs": 0,
+    "correlation": 0.6296395224153049,
+    "peaks": {
+      "center": {
+        "video_id": "V1",
+        "time_s": 10.0
+      },
+      "letterbox": {
+        "video_id": "V2",
+        "time_s": 30.5
+      },
+      "tiles": {
+        "video_id": "V1",
+        "time_s": 37.0
+      }
+    },
+    "parts": {
+      "object": "bicycle",
+      "attribute": "red bicycle",
+      "action": "parked beside the pink bench in the waiting room"
+    },
+    "object": 0.23812797665596008,
+    "attribute": 0.22477257251739502,
+    "action": 0.16765719652175903,
+    "minimum": 0.16765719652175903
+  }
+]

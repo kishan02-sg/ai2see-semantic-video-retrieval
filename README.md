@@ -1,6 +1,6 @@
 # AI2SEE semantic video retrieval
 
-The CLI searches a folder of MP4s with natural language. The CPU index uses letterboxed full frames by default. Stage 3 ranks the frames, then checks the highest-scoring candidate against the rejection thresholds.
+The CLI searches a folder of MP4s with natural language. The CPU index uses letterboxed full frames by default. Stage 3 ranks the frames, then checks the mean cosine around the highest-scoring candidate.
 
 ## Setup
 
@@ -188,60 +188,102 @@ python main.py contact-sheet --videos data/stage2/videos --answers data/stage2/f
 
 The Stage 3 packet adds seven questions to the earlier 13 and uses the same four clips. It provides the answer schema and no labels or split. I saved the frozen Stage 2 letterbox run on all 20 queries before changing the code. The Stage 3 always-return option reproduced every frozen answer. [Frozen baseline](results/stage3/baseline.json)
 
-### Rule and calibration
+### Balanced calibration and default
 
-- **Rule.** Let `s_top` be the top frame's cosine and `margin` be `s_top` minus the median of all frame scores for that query. Accept the original top-ranked frame when `s_top >= T` and `margin >= M`. Score-only uses the `s_top >= T` condition. The gate uses unrounded values, and the optional evidence file retains the raw score, margin, and top candidate for both statuses.
-- **Manual labels.** I reviewed the original footage and neighboring frames for actions. A positive has visible matching evidence somewhere in the four clips. A correct accepted answer also needs that evidence at its returned timestamp. Q14, Q16, Q18, and Q20 were labeled absent. Q12's Stage 2 partial counts as an incorrect timestamp in this exact-event evaluation. These are manual labels for this corpus. [Presence and top-frame judgments](results/stage3/labels.json)
-- **Held-out estimate.** For each query, fit thresholds on the other 19 and score the held-out query once. Candidate thresholds are the distinct training values plus the permissive bound and a value immediately above the training maximum. Each fit minimizes false rejections subject to training false accepts at or below 20%. Ties favor fewer false accepts, then higher `T`, then higher `M`. Presence labels determine thresholds. Top-frame correctness is used to compute end-to-end success.
-- **Submission fit.** Apply the same rule to all 20 labels after the held-out estimate. Score-only uses `T = 0.29465359449386597`. The submitted score-plus-margin rule uses that `T` and `M = 0.06046144664287567`. The root answer file uses this full-data fit. [Threshold settings](rejection_thresholds.json), [evaluation including fold thresholds](results/stage3/evaluation.json)
+**The default `mean-2s` accepts a frame when the mean cosine within ±2 seconds of the letterbox winner in the same video is at least 0.18428603890869352.** It uses the original winner's timestamp and cosine in the answer. It needs one index and one text encoding. The old false-accept cap forced zero training false accepts with so few negatives and discarded most present requests. The new default has no separate score or margin cutoff.
 
-### Results
+I reused the [manual review](results/stage3/labels.json) of the clips and neighboring frames. Presence means matching evidence exists somewhere in the archive. Returning a present event at the wrong moment fails the end-to-end check. This includes the partial reach in Q12. Q14, Q16, Q18 and Q20 were judged absent. The [frozen candidates](results/stage3/candidates.json) preserve the original top frames and raw scores.
 
-False accepts count accepted absent queries. False rejections count rejected present queries. End-to-end success counts correct accepted frames and correct rejections. A positive returned at the wrong frame is an end-to-end failure.
+- **Objective.** Balanced presence accuracy is the average of the fraction of present queries accepted and the fraction of absent queries rejected. Each training fit maximizes this value, then end-to-end successes, then prefers fewer false rejections. Remaining ties use the lower threshold tuple in feature order. End-to-end success counts correct accepted frames plus correct rejections.
+- **Leave-one-out (LOO).** For each rule, fit on 19 queries and predict the excluded one. Threshold candidates are midpoints between distinct training values, a permissive lower bound of −1 and the next float above the training maximum. Two-input rules search both grids jointly. All comparisons use unrounded values and inclusive lower bounds. The table pools the 20 predictions before computing class fractions.
+- **Selection.** I required at least 12 of 16 present queries retained in both LOO and the final fit, and preferred the simplest rule beating always-return on balanced presence accuracy. Among rules that use the existing letterbox scores alone, the two temporal means tied. I picked ±2 s because the closest present and absent examples around the full-fit cutoff have a wider gap there. This choice uses the observed sample. The rule comparison shares the same 20 labels, so the selected result has no independent test set.
+- **Final fit.** Refit each family on all 20 labels. The [root answers](answers.json) use this in-sample fit. [Runtime thresholds](rejection_thresholds.json), [all fold thresholds, decisions and final fits](results/stage3/evaluation.json), [submission diagnostics](results/stage3/submission.json)
 
-| Rule | Held-out false accepts | Held-out false rejections | Held-out end-to-end | Full-fit false accepts | Full-fit false rejections | Full-fit end-to-end |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Always return | 4/4 | 0/16 | 7/20 | 4/4 | 0/16 | 7/20 |
-| Score only | 0/4 | 14/16 | 5/20 | 0/4 | 13/16 | 5/20 |
-| Score + margin | 0/4 | 15/16 | 5/20 | 0/4 | 13/16 | 5/20 |
+### Held-out feature comparison
 
-`P` means present and `N` means absent in the manual labels. In the decision columns, `F` is `FOUND`, `N` is `NOT_FOUND`, `+` is correct, and `−` is incorrect. Any `F` returns the top frame shown. The raw evidence and full-precision scores are saved separately. [Candidate evidence](results/stage3/candidates.json)
+The trial reused the three Stage 2 image caches with matching video IDs and timestamps. All rules gate the same letterbox winner. FA counts accepted absent queries and FR counts rejected present queries.
 
-| Query | Label | `s_top` | Margin | Top video / s | Always | Score-only held out | Score+margin held out | Submitted |
-| --- | --- | ---: | ---: | --- | --- | --- | --- | --- |
-| Q01 | P | 0.283892 | 0.022095 | V4 / 49 | F− | N− | N− | N− |
-| Q02 | P | 0.320535 | 0.146876 | V2 / 17.5 | F+ | F+ | F+ | F+ |
-| Q03 | P | 0.283474 | 0.132471 | V2 / 30.5 | F+ | N− | N− | N− |
-| Q04 | P | 0.252546 | 0.016419 | V1 / 27 | F+ | N− | N− | N− |
-| Q05 | P | 0.238538 | 0.078095 | V2 / 17.5 | F− | N− | N− | N− |
-| Q06 | P | 0.190681 | 0.018925 | V1 / 3.5 | F+ | N− | N− | N− |
-| Q07 | P | 0.230535 | 0.111250 | V2 / 30 | F+ | N− | N− | N− |
-| Q08 | P | 0.254112 | 0.035500 | V3 / 55.5 | F+ | N− | N− | N− |
-| Q09 | P | 0.265715 | 0.073721 | V4 / 4.5 | F+ | N− | N− | N− |
-| Q10 | P | 0.319240 | 0.061355 | V3 / 40.5 | F− | F− | N− | F− |
-| Q11 | P | 0.247220 | 0.039279 | V1 / 1.5 | F− | N− | N− | N− |
-| Q12 | P | 0.294654 | 0.060461 | V3 / 54.5 | F− | N− | N− | F− |
-| Q13 | P | 0.283129 | 0.032823 | V4 / 43.5 | F− | N− | N− | N− |
-| Q14 | N | 0.291538 | 0.060215 | V3 / 50.5 | F− | N+ | N+ | N+ |
-| Q15 | P | 0.263141 | 0.038680 | V4 / 51 | F− | N− | N− | N− |
-| Q16 | N | 0.286814 | 0.099575 | V2 / 15.5 | F− | N+ | N+ | N+ |
-| Q17 | P | 0.228276 | 0.034452 | V4 / 33.5 | F− | N− | N− | N− |
-| Q18 | N | 0.291915 | 0.081251 | V4 / 43.5 | F− | N+ | N+ | N+ |
-| Q19 | P | 0.239293 | 0.041008 | V4 / 56 | F− | N− | N− | N− |
-| Q20 | N | 0.206537 | 0.023906 | V2 / 30.5 | F− | N+ | N+ | N+ |
+| Rule | Balanced presence | FA | FR | End-to-end |
+| --- | ---: | ---: | ---: | ---: |
+| Always return | 50.0% | 4/4 | 0/16 | 7/20 |
+| Top cosine | 21.875% | 3/4 | 13/16 | 2/20 |
+| Median margin | 43.75% | 1/4 | 14/16 | 5/20 |
+| Score AND margin | 15.625% | 3/4 | 15/16 | 2/20 |
+| Score OR margin | 46.875% | 1/4 | 13/16 | 5/20 |
+| **Mean within ±2 s** | 59.375% | 3/4 | 1/16 | 7/20 |
+| Mean within ±1 s | 59.375% | 3/4 | 1/16 | 7/20 |
+| Near-peak count, ±1 s | 46.875% | 4/4 | 1/16 | 6/20 |
+| Near-peak count, ±2 s | 46.875% | 4/4 | 1/16 | 6/20 |
+| Gap to P95 | 40.625% | 1/4 | 15/16 | 4/20 |
+| Gap to P99 | 53.125% | 0/4 | 15/16 | 5/20 |
+| Gap to distant best | 40.625% | 1/4 | 15/16 | 4/20 |
+| Same-video pairs | 62.5% | 2/4 | 4/16 | 8/20 |
+| Same video and nearby pairs | 56.25% | 1/4 | 10/16 | 6/20 |
+| Mean pairwise correlation | 56.25% | 2/4 | 6/16 | 7/20 |
+| Object | 56.25% | 3/4 | 2/16 | 7/20 |
+| Attribute | 25.0% | 4/4 | 8/16 | 4/20 |
+| Action or relation | 59.375% | 3/4 | 1/16 | 7/20 |
+| Minimum of three parts | 53.125% | 2/4 | 7/16 | 6/20 |
 
-With only four absent queries, the 20% training limit requires zero accepted negatives in every fold. The near-matches overlap real matches in score, so this is costly. Both threshold rules reject all four negatives in the held-out evaluation and lose valid retrievals for Q03, Q04, Q06, Q07, Q08, and Q09. Adding the margin raises held-out false rejections by one and leaves end-to-end success at 5/20. The final fit accepts Q02 correctly and returns wrong moments for Q10 and Q12. Cosine and margin are ranking statistics. Their distributions can change with the archive or view strategy.
+- **Score and margin.** Score is the best frame cosine. Margin subtracts the median of all frame scores from that peak. Both are ranking statistics. AND requires both cutoffs and OR requires either. The full-fit score-only cutoff is 0.2174062356352806 and the margin-only cutoff is 0.10541244596242905. AND reduces to score-only with a permissive margin of −1. OR uses 0.29328426718711853 and 0.10541244596242905. The fitted cutoffs were unstable across folds. Score-only rejected 13 present requests in LOO and just one in the full fit.
+- **Temporal support.** Window means include the peak and only available samples of that video. Counts exclude the peak and include other samples no more than 0.02 below it.
+- **Distinctiveness.** Subtract the archive's 95th or 99th percentile from the peak, or subtract the strongest frame in another video or at least five seconds away in the same one.
+- **Cross-view agreement.** Count pairs among center, letterbox and tiles whose winners share a video, then separately count pairs also within two seconds. Correlation averages the three pairwise Pearson coefficients across aligned frame scores. Tiles use the per-frame maximum. Same-video agreement led the table and required unanimous video IDs. It rejected Q14 and Q20 but also Q01, Q08, Q15 and Q17, including a correct Q08 frame. Running it would require the two additional indexes and their image embedding work.
+- **Query parts.** A fixed English pattern extracts the subject head, modified noun or appearance phrase, and action or relation. Each phrase is scored at the original top frame. The minimum requires evidence for all three. Extraction sees only text. It can repeat a noun or mistake a location for clothing, as with the hallway in Q18. The [feature records](results/stage3/features.json) include the phrases, individual sub-scores and three view winners.
+
+### Submitted answers and limitations
+
+| Evaluation | Balanced presence | FA | FR | End-to-end |
+| --- | ---: | ---: | ---: | ---: |
+| Always return | 50% | 4/4 | 0/16 | 7/20 |
+| Mean ±2 s, LOO | 59.375% | 3/4 | 1/16 | 7/20 |
+| Mean ±2 s, all labels fit | 62.5% | 3/4 | 0/16 | 8/20 |
+
+**No feature separated the classes cleanly.** Top cosine ranges overlap (present 0.190681–0.320535, absent 0.206537–0.291915). The absent gym cyclist, yellow bus and helmet requests still have high two-second means. Q20's 0.182935 falls just below Q06's 0.185637. Holding out Q06 moves the cutoff to 0.202632, losing a correct backpack frame. Consequently LOO trades one genuine retrieval for one correct rejection. The extra full-fit success depends on that narrow boundary. With four negatives, one decision changes the false-accept fraction by one quarter.
+
+The submitted rule rejects only Q20. It accepts absent Q14, Q16 and Q18. It retains the original incorrect frames for present Q01, Q05, Q10–Q13, Q15, Q17 and Q19. Temporal averaging cannot check colors, relations or action order.
+
+**Per-query decisions.** P means present and A means absent. F means FOUND at the listed frame and N means NOT_FOUND. A plus sign indicates end-to-end success. Score, margin, AND, OR and mean decisions are held out. The last column uses the full fit.
+
+| ID | Label | Top | Margin | Mean ±2 s | Video / s | Always | Score | Margin gate | AND | OR | Mean | Submitted |
+| --- | --- | ---: | ---: | ---: | --- | --- | --- | --- | --- | --- | --- | --- |
+| Q01 | P | 0.283892 | 0.022095 | 0.279466 | V4 / 49 | F- | N- | N- | N- | N- | F- | F- |
+| Q02 | P | 0.320535 | 0.146876 | 0.314094 | V2 / 17.5 | F+ | F+ | F+ | F+ | F+ | F+ | F+ |
+| Q03 | P | 0.283474 | 0.132471 | 0.258668 | V2 / 30.5 | F+ | N- | F+ | N- | F+ | F+ | F+ |
+| Q04 | P | 0.252546 | 0.016419 | 0.250353 | V1 / 27 | F+ | N- | N- | N- | N- | F+ | F+ |
+| Q05 | P | 0.238538 | 0.078095 | 0.228883 | V2 / 17.5 | F- | N- | N- | N- | N- | F- | F- |
+| Q06 | P | 0.190681 | 0.018925 | 0.185637 | V1 / 3.5 | F+ | N- | N- | N- | N- | N- | F+ |
+| Q07 | P | 0.230535 | 0.111250 | 0.222328 | V2 / 30 | F+ | N- | N- | N- | N- | F+ | F+ |
+| Q08 | P | 0.254112 | 0.035500 | 0.251070 | V3 / 55.5 | F+ | N- | N- | N- | N- | F+ | F+ |
+| Q09 | P | 0.265715 | 0.073721 | 0.260360 | V4 / 4.5 | F+ | N- | N- | N- | N- | F+ | F+ |
+| Q10 | P | 0.319240 | 0.061355 | 0.316231 | V3 / 40.5 | F- | F- | N- | N- | F- | F- | F- |
+| Q11 | P | 0.247220 | 0.039279 | 0.233093 | V1 / 1.5 | F- | N- | N- | N- | N- | F- | F- |
+| Q12 | P | 0.294654 | 0.060461 | 0.290684 | V3 / 54.5 | F- | F- | N- | N- | N- | F- | F- |
+| Q13 | P | 0.283129 | 0.032823 | 0.278575 | V4 / 43.5 | F- | N- | N- | N- | N- | F- | F- |
+| Q14 | A | 0.291538 | 0.060215 | 0.281352 | V3 / 50.5 | F- | F- | N+ | F- | N+ | F- | F- |
+| Q15 | P | 0.263141 | 0.038680 | 0.260197 | V4 / 51 | F- | N- | N- | N- | N- | F- | F- |
+| Q16 | A | 0.286814 | 0.099575 | 0.278980 | V2 / 15.5 | F- | F- | F- | F- | F- | F- | F- |
+| Q17 | P | 0.228276 | 0.034452 | 0.223541 | V4 / 33.5 | F- | N- | N- | N- | N- | F- | F- |
+| Q18 | A | 0.291915 | 0.081251 | 0.285069 | V4 / 43.5 | F- | F- | N+ | F- | N+ | F- | F- |
+| Q19 | P | 0.239293 | 0.041008 | 0.230137 | V4 / 56 | F- | N- | N- | N- | N- | F- | F- |
+| Q20 | A | 0.206537 | 0.023906 | 0.182935 | V2 / 30.5 | F- | N+ | N+ | N+ | N+ | N+ | N+ |
 
 ### Reproduce Stage 3
 
-These commands reuse the Stage 2 letterbox index. Use `--rejection score-only` to run the single-threshold rule. Use `--thresholds` to load a different calibration file.
+The normal CLI uses only the letterbox cache. Choose `--rejection always`, `score-only`, `margin-only`, `score-margin`, `score-or-margin` or `mean-2s`. The optional details file retains the top candidate and statistics for rejected requests. Keep contact sheets and caches local.
 
 ```shell
 python scripts/prepare_stage3.py --previous-queries data/stage2/queries.json --packet ../AI2SEE_Stage_3.zip --out data/stage3/queries.json
-python main.py search --index data/stage2/letterbox/index --queries data/stage3/queries.json --out data/stage3/answers.json --details-out data/stage3/evidence.json
-python -m scripts.evaluate_rejection --evidence data/stage3/evidence.json --labels results/stage3/labels.json --report data/stage3/evaluation.json --thresholds-out data/stage3/thresholds.json
+python main.py search --index data/stage2/letterbox/index --queries data/stage3/queries.json --out data/stage3/answers.json --details-out data/stage3/submission.json
 python main.py contact-sheet --videos data/stage2/videos --answers data/stage3/answers.json --out data/stage3/contact-sheet.png
 python -m unittest discover -s tests -v
+```
+
+To reproduce the comparison from the saved statistics, run the second command below directly. To regenerate the statistics first, run the first command with the Stage 2 caches and supply its output as `--features` in the second command. The evaluator checks the raw scores, margins and winners against the reviewed candidates before reusing their grades. Load the resulting settings with `--thresholds data/stage3/thresholds.json`.
+
+```shell
+python -m scripts.rejection_features --center data/stage2/center/index --letterbox data/stage2/letterbox/index --tiles data/stage2/tiles/index --queries data/stage3/queries.json --out data/stage3/features.json
+python -m scripts.evaluate_rejection --features results/stage3/features.json --labels results/stage3/labels.json --evidence results/stage3/candidates.json --report data/stage3/evaluation.json --thresholds-out data/stage3/thresholds.json
 ```
 
 ## Data credit

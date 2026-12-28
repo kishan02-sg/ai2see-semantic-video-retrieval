@@ -1,14 +1,20 @@
 {
-  "always": {
-    "score_threshold": null,
-    "margin_threshold": null
-  },
+  "always": {},
   "score-only": {
-    "score_threshold": 0.29465359449386597,
-    "margin_threshold": null
+    "score_threshold": 0.2174062356352806
+  },
+  "margin-only": {
+    "margin_threshold": 0.10541244596242905
   },
   "score-margin": {
-    "score_threshold": 0.29465359449386597,
-    "margin_threshold": 0.06046144664287567
+    "score_threshold": 0.2174062356352806,
+    "margin_threshold": -1.0
+  },
+  "score-or-margin": {
+    "score_threshold": 0.29328426718711853,
+    "margin_threshold": 0.10541244596242905
+  },
+  "mean-2s": {
+    "mean_2s_threshold": 0.18428603890869352
   }
 }
